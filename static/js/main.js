@@ -112,11 +112,11 @@ const items_gas = {
   },
 };
 const items_pm = {
-  pm10: {
-    id: "pm10",
-    label: "PM10.0",
+  pm1: {
+    id: "pm1",
+    label: "PM1",
     unit: "μg/m3",
-    color: style.getPropertyValue("--color-dust10"),
+    color: style.getPropertyValue("--color-dust1"),
     min: 0,
     max: 800,
   },
@@ -128,11 +128,11 @@ const items_pm = {
     min: 0,
     max: 800,
   },
-  pm100: {
-    id: "pm100",
-    label: "PM100",
+  pm10: {
+    id: "pm10",
+    label: "PM10",
     unit: "μg/m3",
-    color: style.getPropertyValue("--color-dust100"),
+    color: style.getPropertyValue("--color-dust10"),
     min: 0,
     max: 800,
   },
@@ -233,9 +233,9 @@ function getGraph() {
             nh3: element.nh3,
             red: element.red,
             oxi: element.oxi,
-            pm10: element.pm10,
-            pm100: element.pm100,
+            pm1: element.pm1,
             pm25: element.pm25,
+            pm10: element.pm10,
           };
         });
 
@@ -705,27 +705,15 @@ function drawGraph(data) {
     data: {
       datasets: [
         {
-          label: items.pm10.id,
+          label: items.pm1.id,
           data: data,
           parsing: {
-            yAxisKey: items.pm10.id,
+            yAxisKey: items.pm1.id,
           },
           yAxisID: "y",
-          borderColor: items.pm10.color,
+          borderColor: items.pm1.color,
           borderWidth: 2,
-          pointBackgroundColor: items.pm10.color,
-          pointRadius: 1,
-        },
-        {
-          label: items.pm100.id,
-          data: data,
-          parsing: {
-            yAxisKey: items.pm100.id,
-          },
-          yAxisID: "y1",
-          borderColor: items.pm100.color,
-          borderWidth: 2,
-          pointBackgroundColor: items.pm100.color,
+          pointBackgroundColor: items.pm1.color,
           pointRadius: 1,
         },
         {
@@ -734,10 +722,22 @@ function drawGraph(data) {
           parsing: {
             yAxisKey: items.pm25.id,
           },
-          yAxisID: "y2",
+          yAxisID: "y1",
           borderColor: items.pm25.color,
           borderWidth: 2,
           pointBackgroundColor: items.pm25.color,
+          pointRadius: 1,
+        },
+        {
+          label: items.pm10.id,
+          data: data,
+          parsing: {
+            yAxisKey: items.pm10.id,
+          },
+          yAxisID: "y2",
+          borderColor: items.pm10.color,
+          borderWidth: 2,
+          pointBackgroundColor: items.pm10.color,
           pointRadius: 1,
         },
       ],
@@ -748,22 +748,22 @@ function drawGraph(data) {
       maintainAspectRatio: false,
       scales: {
         y: {
-          min: items.pm10.min,
-          max: items.pm10.max,
+          min: items.pm1.min,
+          max: items.pm1.max,
           ticks: {
             callback: function (value) {
-              return value + " " + items.pm100.unit;
+              return value + " " + items.pm10.unit;
             },
           },
         },
         y1: {
-          min: items.pm100.min,
-          max: items.pm100.max,
+          min: items.pm25.min,
+          max: items.pm25.max,
           display: false,
         },
         y2: {
-          min: items.pm25.min,
-          max: items.pm25.max,
+          min: items.pm10.min,
+          max: items.pm10.max,
           display: false,
         },
         x: {
