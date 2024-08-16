@@ -741,22 +741,19 @@ function drawGraph(data) {
       maintainAspectRatio: false,
       scales: {
         y: {
-          min: items.pm1.min,
-          max: items.pm1.max,
+          beginAtZero: true,
+          grace: "60%",
           ticks: {
+            stepSize: 10,
             callback: function (value) {
-              return value + " " + items.pm10.unit;
+              return value + " " + items.pm1.unit;
             },
           },
         },
         y1: {
-          min: items.pm25.min,
-          max: items.pm25.max,
           display: false,
         },
         y2: {
-          min: items.pm10.min,
-          max: items.pm10.max,
           display: false,
         },
         x: {
