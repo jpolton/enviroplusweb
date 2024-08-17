@@ -716,7 +716,7 @@ function drawGraph(data) {
           parsing: {
             yAxisKey: items.pm25.id,
           },
-          yAxisID: "y1",
+          yAxisID: "y",
           borderColor: items.pm25.color,
           borderWidth: 2,
           pointBackgroundColor: items.pm25.color,
@@ -728,7 +728,7 @@ function drawGraph(data) {
           parsing: {
             yAxisKey: items.pm10.id,
           },
-          yAxisID: "y2",
+          yAxisID: "y",
           borderColor: items.pm10.color,
           borderWidth: 2,
           pointBackgroundColor: items.pm10.color,
@@ -749,12 +749,6 @@ function drawGraph(data) {
               return value + " " + items.pm1.unit;
             },
           },
-        },
-        y1: {
-          display: false,
-        },
-        y2: {
-          display: false,
         },
         x: {
           type: "time",
