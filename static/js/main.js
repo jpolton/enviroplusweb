@@ -173,83 +173,94 @@ let graphChartGas;
 let graphChartPm;
 
 // Request to get readings data
-function getData() {
-  let xhttp = new XMLHttpRequest();
-  xhttp.onreadystatechange = function () {
-    if (this.readyState == 4 && this.status == 200) {
-      // console.log('getData(): ', JSON.parse(this.responseText));
-      listReadings(JSON.parse(this.responseText));
+async function getData() {
+  try {
+    const url = fan_gpio
+      ? `readings?fan=${document.getElementById("fan").value}`
+      : "readings";
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
-  };
-  if (fan_gpio) {
-    let fan = document.getElementById("fan").value;
-    xhttp.open("GET", "readings?fan=" + fan, true);
-  } else {
-    xhttp.open("GET", "readings", true);
+    const data = await response.json();
+    // console.log("getData(): ", data);
+    listReadings(data);
+  } catch (error) {
+    console.error("Error fetching 'readings' data:", error);
   }
-  xhttp.send();
 }
 
 // Show live readings
 tempScale.innerText = unitTemp;
-function listReadings(d) {
-  dataReadings = d;
-  for (let i = 0; i < Object.keys(dataReadings).length; i++) {
-    let dataKey = Object.keys(dataReadings)[i];
-    let elementIdKey = document.getElementById(dataKey);
-    let dataValue = Object.values(dataReadings)[i];
-    if (typeof elementIdKey != "undefined" && elementIdKey != null) {
-      elementIdKey.innerHTML = dataValue;
+function listReadings(dataReadings) {
+  const keys = Object.keys(dataReadings);
+
+  keys.forEach((key) => {
+    const element = document.getElementById(key);
+    const value = dataReadings[key];
+
+    if (element) {
+      if (element.innerHTML !== value) {
+        element.innerHTML = value;
+      }
     }
-  }
+  });
 }
 
 // Request to get graph data
-function getGraph() {
-  frequency = document.getElementById("graph-sel").value;
-  let t = Date.now() / 1000;
+async function getGraph() {
+  const frequency = document.getElementById("graph-sel").value;
+  const t = Date.now() / 1000;
+
   if (
-    frequency != last_frequency ||
+    frequency !== last_frequency ||
     t - last_graph >= frequencies[frequency].poll
   ) {
     last_frequency = frequency;
     last_graph = t;
-    let xhttp = new XMLHttpRequest();
-    xhttp.onreadystatechange = function () {
-      if (this.readyState == 4 && this.status == 200) {
-        // console.log("getGraph(): ", JSON.parse(this.responseText));
-        transformedData = JSON.parse(this.responseText).map((element) => {
-          return {
-            // Normalize data for the graph
-            time: new Date(element.time).toISOString(),
-            temp: element.temp,
-            humi: element.humi,
-            pres: element.pres,
-            lux: element.lux,
-            high: element.high,
-            mid: element.mid,
-            low: element.low,
-            amp: element.amp,
-            nh3: element.nh3,
-            red: element.red,
-            oxi: element.oxi,
-            pm1: element.pm1,
-            pm25: element.pm25,
-            pm10: element.pm10,
-          };
-        });
 
-        if (!firstRun) {
-          destroyAllCharts();
-        } else {
-          firstRun = false;
-        }
-        drawGraph(transformedData);
+    try {
+      const response = await fetch(`graph?time=${frequency}`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
-    };
+      const data = await response.json();
+      // console.log("getGraph(): ", data);
+      const transformedData = data.map((element) => {
+        const result = {
+          time: new Date(element.time).toISOString(),
+          temp: element.temp,
+          humi: element.humi,
+          pres: element.pres,
+          lux: element.lux,
+          high: element.high,
+          mid: element.mid,
+          low: element.low,
+          amp: element.amp,
+        };
+        if (gas_sensor) {
+          result.nh3 = element.nh3;
+          result.red = element.red;
+          result.oxi = element.oxi;
+        }
+        if (particulate_sensor) {
+          result.pm1 = element.pm1;
+          result.pm25 = element.pm25;
+          result.pm10 = element.pm10;
+        }
+        return result;
+      });
 
-    xhttp.open("GET", "graph?time=" + frequency, true);
-    xhttp.send();
+      if (!firstRun) {
+        destroyAllCharts();
+      } else {
+        firstRun = false;
+      }
+
+      drawGraph(transformedData);
+    } catch (error) {
+      console.error("Error fetching 'graph' data:", error);
+    }
   }
 }
 
@@ -264,9 +275,8 @@ function destroyAllCharts() {
   if (particulate_sensor) graphChartPm.destroy();
 }
 
-// Draw graph with data
+// Render all graphs
 function drawGraph(data) {
-  // Change time range to read better the X axis
   let graphfrequency;
   switch (frequency) {
     case "day":
@@ -606,172 +616,176 @@ function drawGraph(data) {
     },
   });
 
-  graphChartGas = new Chart(ctxGas, {
-    type: "line",
-    data: {
-      datasets: [
-        {
-          label: items.nh3.id,
-          data: data,
-          parsing: {
-            yAxisKey: items.nh3.id,
+  if (gas_sensor) {
+    graphChartGas = new Chart(ctxGas, {
+      type: "line",
+      data: {
+        datasets: [
+          {
+            label: items.nh3.id,
+            data: data,
+            parsing: {
+              yAxisKey: items.nh3.id,
+            },
+            yAxisID: "y",
+            borderColor: items.nh3.color,
+            borderWidth: 2,
+            pointBackgroundColor: items.nh3.color,
+            pointRadius: 1,
           },
-          yAxisID: "y",
-          borderColor: items.nh3.color,
-          borderWidth: 2,
-          pointBackgroundColor: items.nh3.color,
-          pointRadius: 1,
-        },
-        {
-          label: items.red.id,
-          data: data,
-          parsing: {
-            yAxisKey: items.red.id,
+          {
+            label: items.red.id,
+            data: data,
+            parsing: {
+              yAxisKey: items.red.id,
+            },
+            yAxisID: "y1",
+            borderColor: items.red.color,
+            borderWidth: 2,
+            pointBackgroundColor: items.red.color,
+            pointRadius: 1,
           },
-          yAxisID: "y1",
-          borderColor: items.red.color,
-          borderWidth: 2,
-          pointBackgroundColor: items.red.color,
-          pointRadius: 1,
-        },
-        {
-          label: items.oxi.id,
-          data: data,
-          parsing: {
-            yAxisKey: items.oxi.id,
+          {
+            label: items.oxi.id,
+            data: data,
+            parsing: {
+              yAxisKey: items.oxi.id,
+            },
+            yAxisID: "y2",
+            borderColor: items.oxi.color,
+            borderWidth: 2,
+            pointBackgroundColor: items.oxi.color,
+            pointRadius: 1,
           },
-          yAxisID: "y2",
-          borderColor: items.oxi.color,
-          borderWidth: 2,
-          pointBackgroundColor: items.oxi.color,
-          pointRadius: 1,
-        },
-      ],
-    },
-    options: {
-      cubicInterpolationMode: "monotone",
-      maintainAspectRatio: false,
-      scales: {
-        y: {
-          min: items.nh3.min,
-          max: items.nh3.max,
-          ticks: {
-            callback: function (value) {
-              return value + " " + items.nh3.unit;
+        ],
+      },
+      options: {
+        cubicInterpolationMode: "monotone",
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            min: items.nh3.min,
+            max: items.nh3.max,
+            ticks: {
+              callback: function (value) {
+                return value + " " + items.nh3.unit;
+              },
+            },
+          },
+          y1: {
+            min: items.red.min,
+            max: items.red.max,
+            display: false,
+          },
+          y2: {
+            min: items.oxi.min,
+            max: items.oxi.max,
+            display: false,
+          },
+          x: {
+            type: "time",
+            time: {
+              unit: graphfrequency,
             },
           },
         },
-        y1: {
-          min: items.red.min,
-          max: items.red.max,
-          display: false,
+        plugins: {
+          legend: {
+            display: false,
+          },
         },
-        y2: {
-          min: items.oxi.min,
-          max: items.oxi.max,
-          display: false,
+        parsing: {
+          xAxisKey: "time",
         },
-        x: {
-          type: "time",
-          time: {
-            unit: graphfrequency,
+        animation: {
+          onComplete: function () {
+            ctxGas.classList.remove("loading-spinner");
           },
         },
       },
-      plugins: {
-        legend: {
-          display: false,
-        },
-      },
-      parsing: {
-        xAxisKey: "time",
-      },
-      animation: {
-        onComplete: function () {
-          ctxGas.classList.remove("loading-spinner");
-        },
-      },
-    },
-  });
+    });
+  }
 
-  graphChartPm = new Chart(ctxPm, {
-    type: "line",
-    data: {
-      datasets: [
-        {
-          label: items.pm1.id,
-          data: data,
-          parsing: {
-            yAxisKey: items.pm1.id,
+  if (particulate_sensor) {
+    graphChartPm = new Chart(ctxPm, {
+      type: "line",
+      data: {
+        datasets: [
+          {
+            label: items.pm1.id,
+            data: data,
+            parsing: {
+              yAxisKey: items.pm1.id,
+            },
+            yAxisID: "y",
+            borderColor: items.pm1.color,
+            borderWidth: 2,
+            pointBackgroundColor: items.pm1.color,
+            pointRadius: 1,
           },
-          yAxisID: "y",
-          borderColor: items.pm1.color,
-          borderWidth: 2,
-          pointBackgroundColor: items.pm1.color,
-          pointRadius: 1,
-        },
-        {
-          label: items.pm25.id,
-          data: data,
-          parsing: {
-            yAxisKey: items.pm25.id,
+          {
+            label: items.pm25.id,
+            data: data,
+            parsing: {
+              yAxisKey: items.pm25.id,
+            },
+            yAxisID: "y",
+            borderColor: items.pm25.color,
+            borderWidth: 2,
+            pointBackgroundColor: items.pm25.color,
+            pointRadius: 1,
           },
-          yAxisID: "y",
-          borderColor: items.pm25.color,
-          borderWidth: 2,
-          pointBackgroundColor: items.pm25.color,
-          pointRadius: 1,
-        },
-        {
-          label: items.pm10.id,
-          data: data,
-          parsing: {
-            yAxisKey: items.pm10.id,
+          {
+            label: items.pm10.id,
+            data: data,
+            parsing: {
+              yAxisKey: items.pm10.id,
+            },
+            yAxisID: "y",
+            borderColor: items.pm10.color,
+            borderWidth: 2,
+            pointBackgroundColor: items.pm10.color,
+            pointRadius: 1,
           },
-          yAxisID: "y",
-          borderColor: items.pm10.color,
-          borderWidth: 2,
-          pointBackgroundColor: items.pm10.color,
-          pointRadius: 1,
-        },
-      ],
-    },
-    options: {
-      cubicInterpolationMode: "monotone",
-      maintainAspectRatio: false,
-      scales: {
-        y: {
-          beginAtZero: true,
-          grace: "60%",
-          ticks: {
-            stepSize: 10,
-            callback: function (value) {
-              return value + " " + items.pm1.unit;
+        ],
+      },
+      options: {
+        cubicInterpolationMode: "monotone",
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            grace: "60%",
+            ticks: {
+              stepSize: 5,
+              callback: function (value) {
+                return value + " " + items.pm1.unit;
+              },
+            },
+          },
+          x: {
+            type: "time",
+            time: {
+              unit: graphfrequency,
             },
           },
         },
-        x: {
-          type: "time",
-          time: {
-            unit: graphfrequency,
+        plugins: {
+          legend: {
+            display: false,
+          },
+        },
+        parsing: {
+          xAxisKey: "time",
+        },
+        animation: {
+          onComplete: function () {
+            ctxPm.classList.remove("loading-spinner");
           },
         },
       },
-      plugins: {
-        legend: {
-          display: false,
-        },
-      },
-      parsing: {
-        xAxisKey: "time",
-      },
-      animation: {
-        onComplete: function () {
-          ctxPm.classList.remove("loading-spinner");
-        },
-      },
-    },
-  });
+    });
+  }
 }
 
 // Manages theme color
