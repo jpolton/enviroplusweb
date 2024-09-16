@@ -180,13 +180,29 @@ def read_data(time):
     high *= 128
     amp *= 64
 
+    record = {
+        'time': asctime(localtime(time)),
+        'temp': round(temperature, 1),
+        'humi': round(humidity, 1),
+        'pres': round(pressure, 1),
+        'lux': round(lux),
+        'high': round(high, 2),
+        'mid': round(mid, 2),
+        'low': round(low, 2),
+        'amp': round(amp, 2),
+    }
+
     if gas_sensor:
         gases = gas.read_all()
         oxi = round(gases.oxidising / 1000, 1)
         red = round(gases.reducing / 1000)
         nh3 = round(gases.nh3 / 1000)
-    else:
-        oxi = red = nh3 = 0
+
+        record.update({
+            'oxi': oxi,
+            'red': red,
+            'nh3': nh3,
+        })
 
     if particulate_sensor:
         while True:
@@ -203,26 +219,11 @@ def read_data(time):
         pm25 = particles.pm_ug_per_m3(2.5)
         pm10 = particles.pm_ug_per_m3(10)
 
-    else:
-        pm1 = pm25 = pm10 = 0
-
-    record = {
-        'time': asctime(localtime(time)),
-        'temp': round(temperature, 1),
-        'humi': round(humidity, 1),
-        'pres': round(pressure, 1),
-        'lux': round(lux),
-        'high': round(high, 2),
-        'mid': round(mid, 2),
-        'low': round(low, 2),
-        'amp': round(amp, 2),
-        'oxi': oxi,
-        'red': red,
-        'nh3': nh3,
-        'pm1': pm1,
-        'pm25': pm25,
-        'pm10': pm10,
-    }
+        record.update({
+            'pm1': pm1,
+            'pm25': pm25,
+            'pm10': pm10,
+        })
 
     return record
 
@@ -272,9 +273,9 @@ def add_record(day, record):
                 filler = dict(day[-1])
                 t = record_time(filler) + samples // 60
             else:
-                filler = dict(record)  # Need to back fill
-                t = 0                 # Only happens if the day is empty so most be the first entry
-            old_time = filler['time']  # Need to fix the time field
+                filler = dict(record)   # Need to back fill
+                t = 0                   # Only happens if the day is empty so most be the first entry
+            old_time = filler['time']   # Need to fix the time field
             colon_pos = old_time.find(':')
             filler['time'] = old_time[:colon_pos - 2] + \
                 ('%02d:%02d' % (t / 60, t % 60)) + old_time[colon_pos + 3:]

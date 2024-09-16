@@ -5,10 +5,10 @@
     <title>Enviro Plus Web</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <meta name="keywords" content="Enviro+, EnviroPlus, RaspberryPi" />
+    <meta name="keywords" content="Enviro, Enviro+, EnviroPlus, RaspberryPi" />
     <meta
       name="description"
-      content="Web interface for Enviro+ sensor board plugged into a Raspberry Pi"
+      content="Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi"
     />
     <meta name="theme-color" content="#b0b0b0" />
     <link
@@ -48,6 +48,7 @@
         }
       }
     </script>
+
     <!-- Header -->
     <header class="header">
       <!-- Title / logo -->
@@ -114,6 +115,7 @@
           </select>
         </div>
 
+        {% if fan_gpio %}
         <!-- Fan speed -->
         <div class="container-btn-fanGpio">
           <span class="header-icon" title="Fan power">
@@ -185,6 +187,7 @@
             name="fan"
           />
         </div>
+        {% endif %}
 
         <!-- Color Theme -->
         <div class="container-btn-theme">
@@ -339,6 +342,7 @@
           </div>
         </div>
 
+        {% if gas_sensor %}
         <!-- Gas -->
         <div class="graph-container graph-gas">
           <div class="graph-header">
@@ -363,7 +367,7 @@
             <canvas id="graphChartGas" class="loading-spinner"></canvas>
           </div>
         </div>
-
+        {% endif %} {% if particulate_sensor %}
         <!-- Particulate matter -->
         <div class="graph-container graph-pm">
           <div class="graph-header">
@@ -388,6 +392,7 @@
             <canvas id="graphChartPm" class="loading-spinner"></canvas>
           </div>
         </div>
+        {% endif %}
       </div>
     </main>
 
