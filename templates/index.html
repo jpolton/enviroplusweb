@@ -10,16 +10,33 @@
       name="description"
       content="Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi"
     />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="{{ url_for('static', filename='img/apple-touch-icon.png') }}"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="{{ url_for('static', filename='img/favicon-32x32.png') }}"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="{{ url_for('static', filename='img/favicon-16x16.png') }}"
+    />
+    <link
+      rel="manifest"
+      href="{{ url_for('static', filename='site.webmanifest') }}"
+    />
+    <link
+      rel="mask-icon"
+      href="{{ url_for('static', filename='img/safari-pinned-tab.svg') }}"
+      color="#b0b0b0"
+    />
     <meta name="theme-color" content="#b0b0b0" />
-    <link
-      rel="shortcut icon"
-      href="{{ url_for('static', filename='favicon.ico') }}"
-    />
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/normalize.css') }}"
-      media="all"
-    />
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='css/main.css') }}"
@@ -51,10 +68,20 @@
 
     <!-- Header -->
     <header class="header">
-      <!-- Title / logo -->
-      <div class="header-title">
-        <h1>Enviro Plus Web</h1>
-      </div>
+      <!-- Logo / Title -->
+      <button
+        id="logoReloadPage"
+        class="header-logo"
+        aria-details="Reload the page"
+      >
+        <img
+          src="{{ url_for('static', filename='img/enviroplusweb_logo.svg') }}"
+          width="32"
+          height="32"
+          alt="Enviro Plus Web logo"
+        />
+        <span class="header-title">Enviro Plus Web</span>
+      </button>
 
       <!-- Mobile menu -->
       <div class="container-menu-hamburger">
