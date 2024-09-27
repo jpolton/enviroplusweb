@@ -226,7 +226,7 @@ async function getGraph() {
       }
       const data = await response.json();
       // console.log("getGraph(): ", data);
-      const transformedData = data.map((element) => {
+      transformedData = data.map((element) => {
         const result = {
           time: new Date(element.time).toISOString(),
           temp: element.temp,
@@ -264,7 +264,7 @@ async function getGraph() {
   }
 }
 
-// Reload graph chart
+// Destroy all graph charts
 function destroyAllCharts() {
   graphChartTemp.destroy();
   graphChartHumi.destroy();
@@ -788,7 +788,13 @@ function drawGraph(data) {
   }
 }
 
-// Manages theme color
+// Logo
+const logoBtn = document.getElementById("logoReloadPage");
+logoBtn.addEventListener("click", function () {
+  location.reload();
+});
+
+// Theme color
 function changeColorTheme() {
   body.className = this.id;
   localStorage.setItem("theme-color", this.id);
