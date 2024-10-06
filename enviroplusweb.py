@@ -60,6 +60,7 @@ app.config['TEMPLATES_AUTO_RELOAD'] = True
 log = logging.getLogger('werkzeug')
 log.disabled = True
 run_flag = True
+cpu_temps = []
 
 # Configure the fan
 if fan_gpio:
@@ -78,6 +79,7 @@ if temp_humi_compensation:
 
     factor_temp = 3.10
     factor_humi = 1.50
+    cpu_temps = [get_cpu_temperature()] * 5
 
 # Create ST7735 LCD display class
 if lcd_screen:
@@ -156,8 +158,8 @@ if lcd_screen:
 
 # Get all sensors values
 def read_data(time):
+    global cpu_temps
     if temp_humi_compensation:
-        cpu_temps = [get_cpu_temperature()] * 5
         cpu_temp = get_cpu_temperature()
         cpu_temps = cpu_temps[1:] + [cpu_temp]
         avg_cpu_temp = sum(cpu_temps) / float(len(cpu_temps))
