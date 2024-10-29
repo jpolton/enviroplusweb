@@ -39,6 +39,8 @@ fan_gpio = True
 temp_celsius = True
 # Temperature and humidity compensation (edit values 'factor_temp' and 'factor_humi' to adjust them)
 temp_humi_compensation = True
+# Compensates the temperature in relation to the cpu temperature (useful if you have the Enviro board directly connected to the Rpi)
+temp_cpu_compensation = True
 # If you have an Enviro board without gas sensor, change the next value to False
 gas_sensor = True
 # If you don't have a particle sensor PMS5003 attached, change the next value to False
@@ -71,15 +73,17 @@ if fan_gpio:
 
 # Use temperature and humidity compensations to improve readings
 if temp_humi_compensation:
-    def get_cpu_temperature():
-        with open('/sys/class/thermal/thermal_zone0/temp', 'r') as f:
-            temp = f.read()
-            temp = int(temp) / 1000.0
-        return temp
-
     factor_temp = 3.10
     factor_humi = 1.50
-    cpu_temps = [get_cpu_temperature()] * 5
+
+    if temp_cpu_compensation:
+        def get_cpu_temperature():
+            with open('/sys/class/thermal/thermal_zone0/temp', 'r') as f:
+                temp = f.read()
+                temp = int(temp) / 1000.0
+            return temp
+
+        cpu_temps = [get_cpu_temperature()] * 5
 
 # Create ST7735 LCD display class
 if lcd_screen:
@@ -99,7 +103,7 @@ if lcd_screen:
 
     color_above_threshold = (255, 0, 128)  # Magenta
     color_below_threshold = (64, 220, 220)  # Cyan
-    color_within_threshold = (64, 220, 64)   # Green
+    color_within_threshold = (64, 220, 64)  # Green
 
     img = Image.new('RGB', (WIDTH, HEIGHT), color=(0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -159,19 +163,23 @@ if lcd_screen:
 # Get all sensors values
 def read_data(time):
     global cpu_temps
+    raw_temp = bme280.get_temperature()
+    raw_humi = bme280.get_humidity()
     if temp_humi_compensation:
-        cpu_temp = get_cpu_temperature()
-        cpu_temps = cpu_temps[1:] + [cpu_temp]
-        avg_cpu_temp = sum(cpu_temps) / float(len(cpu_temps))
-        raw_temp = bme280.get_temperature()
-        temperature_scaled = raw_temp - \
-            ((avg_cpu_temp - raw_temp) / factor_temp)
-        temperature = temperature_scaled if temp_celsius else temperature_scaled * 1.8 + 32
-        raw_humi = bme280.get_humidity()
+        if temp_cpu_compensation:
+            cpu_temp = get_cpu_temperature()
+            cpu_temps = cpu_temps[1:] + [cpu_temp]
+            avg_cpu_temp = sum(cpu_temps) / float(len(cpu_temps))
+            temperature_scaled = raw_temp - \
+                ((avg_cpu_temp - raw_temp) / factor_temp)
+            temperature = temperature_scaled if temp_celsius else temperature_scaled * 1.8 + 32
+        else:
+            temp_compensated = raw_temp * factor_temp
+            temperature = temp_compensated if temp_celsius else temp_compensated * 1.8 + 32
+
         humidity = raw_humi * factor_humi
     else:
-        temperature_scaled = bme280.get_temperature()
-        temperature = temperature_scaled if temp_celsius else temperature_scaled * 1.8 + 32
+        temperature = raw_temp if temp_celsius else raw_temp * 1.8 + 32
         humidity = bme280.get_humidity()
 
     pressure = bme280.get_pressure()
