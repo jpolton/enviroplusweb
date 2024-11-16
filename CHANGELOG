@@ -1,0 +1,43 @@
+v2.7.2 - 29/10/2024
+- Enable/Disable CPU temperature compensation
+
+v2.7.0 - 07/10/2024
+- Fix CPU temperature compensation
+
+v2.6.0 - 27/09/2024
+- Fix screen resize problem in touch devices
+
+v2.5.0 - 16/09/2024
+- Improve performance
+
+v2.4.0 - 17/08/2024
+- Fix Chart.js bug
+- Add variable threshold for the PM chart
+- Rename PM variables
+
+v2.3.0 - 15/07/2024
+- Increase the maximum threshold of the noise graph
+- Fix graph monotony
+
+v2.2.1 - 09/07/2024
+- Update documentation
+
+v2.2.0 - 18/06/2024
+- Fix Gas Label Colors
+- Fix gas min/max values
+
+v2.1.0 - 11/04/2024
+- Add loader spinner
+- Update documentation
+
+v2.0.4 - 26/08/2023
+- Add noise chart/graph
+- Update chart.js library
+- Update documentation
+
+v1.0.0 (legacy) - 05/03/2022
+- First commit (fork from https://github.com/nophead/EnviroPlusWeb)
+- Improve color readings
+- Add light/dark theme
+- Develop responsive behave for small screen resolutions
+- Refactoring HTML/CSS/JS code
