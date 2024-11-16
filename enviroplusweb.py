@@ -2,8 +2,9 @@
 
 """
 Project: Enviro Plus Web
-Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi.
+Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
+Version: 2.7.3
 URL: https://gitlab.com/idotj/enviroplusweb
 Forked from: https://github.com/nophead/EnviroPlusWeb
 License: GNU
