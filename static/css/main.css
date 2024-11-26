@@ -355,7 +355,7 @@ button,
     font-size: 1.5rem;
   }
   .container-menu-hamburger {
-    margin: auto 0.5rem auto auto;
+    margin: auto 1rem auto auto;
     z-index: 2;
   }
   .container-menu-settings {
