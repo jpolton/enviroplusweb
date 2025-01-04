@@ -2,153 +2,206 @@
  * Enviro Plus Web
  * @description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
  * @author idotj
- * @version 2.7.3
+ * @version 3.0.0
  * @url https://gitlab.com/idotj/enviroplusweb
  * @license GNU AGPLv3
  */
 "use strict";
 
-const menuMainBtn = document.getElementById("menu-hamburger");
-const menuMainContainer = document.getElementById("container-menu-settings");
-const themeLightBtn = document.getElementById("theme-light");
-const themeDarkBtn = document.getElementById("theme-dark");
-let hasThemeLight = body.classList.contains("theme-light");
-const style = getComputedStyle(document.body);
-const fan_gpio = body.dataset.fanGpio.toLowerCase() === "true";
-const temp_celsius = body.dataset.tempCelsius.toLowerCase() === "true";
-const unitTemp = temp_celsius ? "°C" : "°F";
-const tempScale = document.getElementById("tempScale");
-const gas_sensor = body.dataset.gasSensor.toLowerCase() === "true";
-const particulate_sensor =
-  body.dataset.particulateSensor.toLowerCase() === "true";
-const items_ngp = {
+// Logo
+const logoBtn = document.getElementById("logoReloadPage");
+logoBtn.addEventListener("click", function () {
+  location.reload();
+});
+
+// Language
+const languageDropdown = document.getElementById("languageSelector");
+languageDropdown.value = URLlanguage;
+languageDropdown.addEventListener("change", function () {
+  const language = this.value;
+  localStorage.setItem("enviro-language", language);
+  window.location.href = `/dashboard/${language}`;
+});
+
+// Color theme
+const colorThemeBtn = document.getElementById("btnColorTheme");
+colorThemeBtn.addEventListener("click", function () {
+  const theme = document.documentElement.getAttribute("data-theme");
+  const newTheme = theme === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", newTheme);
+  localStorage.setItem("enviro-color-theme", newTheme);
+});
+
+// Main menu
+const menuMainBtn = document.getElementById("menuHamburger");
+const menuMainContainer = document.getElementById("headerMenuSettings");
+menuMainBtn.addEventListener("click", function () {
+  this.classList.toggle("btn-active");
+  this.setAttribute("aria-expanded", this.classList.contains("btn-active"));
+  menuMainContainer.classList.toggle("menu-settings-open");
+
+  document.addEventListener("click", function clickOutsideMenu(event) {
+    let clickMenuContainer = menuMainContainer.contains(event.target);
+    let clickMenuBtn = menuMainBtn.contains(event.target);
+    if (
+      !clickMenuContainer &&
+      !clickMenuBtn &&
+      menuMainContainer.classList.contains("menu-settings-open")
+    ) {
+      menuMainBtn.classList.toggle("btn-active");
+      menuMainBtn.setAttribute(
+        "aria-expanded",
+        menuMainBtn.classList.contains("btn-active")
+      );
+      menuMainContainer.classList.toggle("menu-settings-open");
+      document.removeEventListener("click", clickOutsideMenu);
+    }
+  });
+});
+
+// Sensor readings and graphs
+const cssStyles = getComputedStyle(document.body);
+const timeRangeSelector = document.getElementById("graphSelector");
+const fanGPIO = document.body.dataset.fanGpio.toLowerCase() === "true";
+const systemUnits = document.body.dataset.systemUnits;
+const unitTemp = systemUnits === "metric" ? "°C" : "°F";
+const openweather = document.body.dataset.openweather.toLowerCase() === "true";
+const unitWind = systemUnits === "metric" ? "km/h" : "mph";
+const gasSensor = document.body.dataset.gasSensor.toLowerCase() === "true";
+const particulateSensor =
+  document.body.dataset.particulateSensor.toLowerCase() === "true";
+const itemsNgp = {
   temp: {
     id: "temp",
-    label: "Temperature",
     unit: unitTemp,
-    color: style.getPropertyValue("--color-red"),
+    color: cssStyles.getPropertyValue("--color-temp"),
     min: 0,
     max: 50,
   },
   humi: {
     id: "humi",
-    label: "Humidity",
     unit: "%",
-    color: style.getPropertyValue("--color-blue"),
+    color: cssStyles.getPropertyValue("--color-humi"),
     min: 0,
     max: 100,
   },
   pres: {
     id: "pres",
-    label: "Pressure",
     unit: "hPa",
-    color: style.getPropertyValue("--color-green"),
+    color: cssStyles.getPropertyValue("--color-pres"),
     min: 950,
     max: 1050,
   },
   lux: {
     id: "lux",
-    label: "Light",
     unit: "lux",
-    color: style.getPropertyValue("--color-yellow"),
+    color: cssStyles.getPropertyValue("--color-lux"),
     min: 0,
     max: 25000,
   },
   high: {
     id: "high",
-    label: "High",
     unit: "u",
-    color: style.getPropertyValue("--color-noise-high"),
+    color: cssStyles.getPropertyValue("--color-noise-high"),
     min: 0,
     max: 600,
   },
   mid: {
     id: "mid",
-    label: "Mid",
     unit: "u",
-    color: style.getPropertyValue("--color-noise-mid"),
+    color: cssStyles.getPropertyValue("--color-noise-mid"),
     min: 0,
     max: 600,
   },
   low: {
     id: "low",
-    label: "Low",
     unit: "u",
-    color: style.getPropertyValue("--color-noise-low"),
+    color: cssStyles.getPropertyValue("--color-noise-low"),
     min: 0,
     max: 600,
   },
   amp: {
     id: "amp",
-    label: "Amp",
     unit: "u",
-    color: style.getPropertyValue("--color-noise-amp"),
+    color: cssStyles.getPropertyValue("--color-noise-amp"),
     min: 0,
     max: 600,
   },
 };
-const items_gas = {
+const itemsWind = {
+  windDir: {
+    id: "windDir",
+    unit: "°",
+    color: cssStyles.getPropertyValue("--color-wind"),
+    min: 0,
+    max: 360,
+  },
+  windSp: {
+    id: "windSp",
+    unit: unitWind,
+    color: cssStyles.getPropertyValue("--color-wind"),
+    min: 0,
+    max: 500,
+  },
+};
+const itemsGas = {
   nh3: {
     id: "nh3",
-    label: "NH3",
     unit: "kΩ",
-    color: style.getPropertyValue("--color-olive"),
+    color: cssStyles.getPropertyValue("--color-nh3"),
     min: 0,
     max: 1200,
   },
   oxi: {
     id: "red",
-    label: "Reducing",
     unit: "kΩ",
-    color: style.getPropertyValue("--color-turquoise"),
+    color: cssStyles.getPropertyValue("--color-reduc"),
     min: 0,
     max: 1200,
   },
   red: {
     id: "oxi",
-    label: "Oxidising",
     unit: "kΩ",
-    color: style.getPropertyValue("--color-violet"),
+    color: cssStyles.getPropertyValue("--color-oxi"),
     min: 0,
     max: 1200,
   },
 };
-const items_pm = {
+const itemsPm = {
   pm1: {
     id: "pm1",
-    label: "PM1",
     unit: "μg/m3",
-    color: style.getPropertyValue("--color-dust1"),
+    color: cssStyles.getPropertyValue("--color-pm-1"),
     min: 0,
     max: 800,
   },
   pm25: {
     id: "pm25",
-    label: "PM2.5",
     unit: "μg/m3",
-    color: style.getPropertyValue("--color-dust25"),
+    color: cssStyles.getPropertyValue("--color-pm-25"),
     min: 0,
     max: 800,
   },
   pm10: {
     id: "pm10",
-    label: "PM10",
     unit: "μg/m3",
-    color: style.getPropertyValue("--color-dust10"),
+    color: cssStyles.getPropertyValue("--color-pm-10"),
     min: 0,
     max: 800,
   },
 };
 let items;
-if (particulate_sensor) {
-  items = { ...items_ngp, ...items_gas, ...items_pm };
-} else if (gas_sensor) {
-  items = { ...items_ngp, ...items_gas };
+if (particulateSensor) {
+  items = { ...itemsNgp, ...itemsGas, ...itemsPm };
+} else if (gasSensor) {
+  items = { ...itemsNgp, ...itemsGas };
 } else {
-  items = items_ngp;
+  items = itemsNgp;
+}
+if (openweather) {
+  items = { ...items, ...itemsWind };
 }
 let firstRun = true;
-let dataReadings;
 let transformedData;
 const frequencies = {
   day: { major: 3 * 3600, minor: 3600, poll: 60 },
@@ -157,11 +210,14 @@ const frequencies = {
   year: { major: 31 * 24 * 3600, minor: 7 * 24 * 3600, poll: 17280 },
 };
 let frequency;
-let last_frequency = "";
-let last_graph = 0;
+let lastFrequency = "";
+let lastGraph = 0;
+const loopInterval = 2000;
 const ctxTemp = document.getElementById("graphChartTemp");
 const ctxHumi = document.getElementById("graphChartHumi");
 const ctxPres = document.getElementById("graphChartPres");
+const windArrow = document.getElementById("windDirectionArrow");
+const ctxWind = document.getElementById("graphChartWind");
 const ctxLux = document.getElementById("graphChartLux");
 const ctxNoise = document.getElementById("graphChartNoise");
 const ctxGas = document.getElementById("graphChartGas");
@@ -170,14 +226,14 @@ let graphChartTemp;
 let graphChartHumi;
 let graphChartPres;
 let graphChartLux;
+let graphChartWind;
 let graphChartNoise;
 let graphChartGas;
 let graphChartPm;
 
-// Request to get readings data
-async function getData() {
+const getReadings = async () => {
   try {
-    const url = fan_gpio
+    const url = fanGPIO
       ? `readings?fan=${document.getElementById("fan").value}`
       : "readings";
     const response = await fetch(url);
@@ -185,41 +241,45 @@ async function getData() {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     const data = await response.json();
-    // console.log("getData(): ", data);
-    listReadings(data);
+    // console.log("getReadings(): ", data);
+    updateHeaderReadings(data);
   } catch (error) {
     console.error("Error fetching 'readings' data:", error);
   }
+};
+
+
+function updateWindDir(degrees) {
+  windArrow.style.visibility = degrees !== null ? "visible" : "hidden";
+  if (degrees !== null) {
+    windArrow.style.transform = `rotate(${degrees}deg)`;
+  }
 }
 
-// Show live readings
-tempScale.innerText = unitTemp;
-function listReadings(dataReadings) {
-  const keys = Object.keys(dataReadings);
-
-  keys.forEach((key) => {
+const updateHeaderReadings = (dataReadings) => {
+  Object.keys(dataReadings).forEach((key) => {
     const element = document.getElementById(key);
     const value = dataReadings[key];
-
     if (element) {
-      if (element.innerHTML !== value) {
-        element.innerHTML = value;
-      }
+      element.innerHTML = value !== null ? value : '-';
     }
   });
-}
+  if (openweather) updateWindDir(dataReadings.windDir);
+};
 
-// Request to get graph data
-async function getGraph() {
-  const frequency = document.getElementById("graph-sel").value;
+document.getElementById("tempUnits").innerText = unitTemp;
+document.getElementById("windUnits").innerText = unitWind;
+
+const getGraph = async () => {
+  const frequency = timeRangeSelector.value;
   const t = Date.now() / 1000;
 
   if (
-    frequency !== last_frequency ||
-    t - last_graph >= frequencies[frequency].poll
+    frequency !== lastFrequency ||
+    t - lastGraph >= frequencies[frequency].poll
   ) {
-    last_frequency = frequency;
-    last_graph = t;
+    lastFrequency = frequency;
+    lastGraph = t;
 
     try {
       const response = await fetch(`graph?time=${frequency}`);
@@ -235,21 +295,25 @@ async function getGraph() {
           humi: element.humi,
           pres: element.pres,
           lux: element.lux,
+          ...(openweather && {
+            windDir: element.windDir,
+            windSp: element.windSp,
+          }),
           high: element.high,
           mid: element.mid,
           low: element.low,
           amp: element.amp,
+          ...(gasSensor && {
+            nh3: element.nh3,
+            red: element.red,
+            oxi: element.oxi,
+          }),
+          ...(particulateSensor && {
+            pm1: element.pm1,
+            pm25: element.pm25,
+            pm10: element.pm10,
+          }),
         };
-        if (gas_sensor) {
-          result.nh3 = element.nh3;
-          result.red = element.red;
-          result.oxi = element.oxi;
-        }
-        if (particulate_sensor) {
-          result.pm1 = element.pm1;
-          result.pm25 = element.pm25;
-          result.pm10 = element.pm10;
-        }
         return result;
       });
 
@@ -264,39 +328,42 @@ async function getGraph() {
       console.error("Error fetching 'graph' data:", error);
     }
   }
-}
+};
 
-// Destroy all graph charts
-function destroyAllCharts() {
+const destroyAllCharts = () => {
   graphChartTemp.destroy();
   graphChartHumi.destroy();
   graphChartPres.destroy();
   graphChartLux.destroy();
   graphChartNoise.destroy();
-  if (gas_sensor) graphChartGas.destroy();
-  if (particulate_sensor) graphChartPm.destroy();
+  if (openweather) graphChartWind.destroy();
+  if (gasSensor) graphChartGas.destroy();
+  if (particulateSensor) graphChartPm.destroy();
+};
+
+function degreesToDirection(degrees) {
+  const compassDirections = [
+    "North",
+    "North East",
+    "East",
+    "South East",
+    "South",
+    "South West",
+    "West",
+    "North West",
+  ];
+  const index = Math.round(degrees / 45) % 8;
+  return compassDirections[index];
 }
 
-// Render all graphs
-function drawGraph(data) {
-  let graphfrequency;
-  switch (frequency) {
-    case "day":
-      graphfrequency = "hour";
-      break;
-    case "week":
-      graphfrequency = "day";
-      break;
-    case "month":
-      graphfrequency = "day";
-      break;
-    case "year":
-      graphfrequency = "month";
-      break;
-    default:
-      graphfrequency = frequency;
-      break;
-  }
+const drawGraph = (data) => {
+  const graphFrequencyMap = {
+    day: "hour",
+    week: "day",
+    month: "day",
+    year: "month",
+  };
+  const graphFrequency = graphFrequencyMap[frequency] || frequency;
 
   // Push data for chartJS
   graphChartTemp = new Chart(ctxTemp, {
@@ -331,13 +398,27 @@ function drawGraph(data) {
         x: {
           type: "time",
           time: {
-            unit: graphfrequency,
+            unit: graphFrequency,
           },
         },
       },
       plugins: {
         legend: {
           display: false,
+        },
+        tooltip: {
+          titleFont: {
+            size: 18,
+          },
+          bodyFont: {
+            size: 20,
+          },
+          callbacks: {
+            label: function (context) {
+              let label = " " + context.parsed.y + items.temp.unit;
+              return label;
+            },
+          },
         },
       },
       parsing: {
@@ -375,7 +456,6 @@ function drawGraph(data) {
         y: {
           grace: "90%",
           ticks: {
-            stepSize: 5,
             callback: function (value) {
               return value + items.humi.unit;
             },
@@ -384,13 +464,27 @@ function drawGraph(data) {
         x: {
           type: "time",
           time: {
-            unit: graphfrequency,
+            unit: graphFrequency,
           },
         },
       },
       plugins: {
         legend: {
           display: false,
+        },
+        tooltip: {
+          titleFont: {
+            size: 18,
+          },
+          bodyFont: {
+            size: 20,
+          },
+          callbacks: {
+            label: function (context) {
+              let label = " " + context.parsed.y + items.humi.unit;
+              return label;
+            },
+          },
         },
       },
       parsing: {
@@ -439,13 +533,27 @@ function drawGraph(data) {
         x: {
           type: "time",
           time: {
-            unit: graphfrequency,
+            unit: graphFrequency,
           },
         },
       },
       plugins: {
         legend: {
           display: false,
+        },
+        tooltip: {
+          titleFont: {
+            size: 18,
+          },
+          bodyFont: {
+            size: 20,
+          },
+          callbacks: {
+            label: function (context) {
+              let label = " " + context.parsed.y + " " + items.pres.unit;
+              return label;
+            },
+          },
         },
       },
       parsing: {
@@ -493,13 +601,27 @@ function drawGraph(data) {
         x: {
           type: "time",
           time: {
-            unit: graphfrequency,
+            unit: graphFrequency,
           },
         },
       },
       plugins: {
         legend: {
           display: false,
+        },
+        tooltip: {
+          titleFont: {
+            size: 18,
+          },
+          bodyFont: {
+            size: 20,
+          },
+          callbacks: {
+            label: function (context) {
+              let label = " " + context.parsed.y + " " + items.lux.unit;
+              return label;
+            },
+          },
         },
       },
       parsing: {
@@ -512,6 +634,81 @@ function drawGraph(data) {
       },
     },
   });
+
+  if (openweather) {
+    graphChartWind = new Chart(ctxWind, {
+      type: "line",
+      data: {
+        datasets: [
+          {
+            label: items.windSp.id,
+            data: data,
+            parsing: {
+              yAxisKey: items.windSp.id,
+            },
+            borderColor: items.windSp.color,
+            borderWidth: 2,
+            pointBackgroundColor: items.windSp.color,
+            pointRadius: 1,
+          },
+        ],
+      },
+      options: {
+        cubicInterpolationMode: "monotone",
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            grace: "90%",
+            ticks: {
+              callback: function (value) {
+                return value + " " + items.windSp.unit;
+              },
+            },
+          },
+          x: {
+            type: "time",
+            time: {
+              unit: graphFrequency,
+            },
+          },
+        },
+        plugins: {
+          legend: {
+            display: false,
+          },
+          tooltip: {
+            titleFont: {
+              size: 18,
+            },
+            bodyFont: {
+              size: 20,
+            },
+            callbacks: {
+              label: function (context) {
+                let label =
+                  " " +
+                  context.parsed.y +
+                  " " +
+                  items.windSp.unit +
+                  " " +
+                  degreesToDirection(context.raw.windDir);
+                return label;
+              },
+            },
+          },
+        },
+        parsing: {
+          xAxisKey: "time",
+        },
+        animation: {
+          onComplete: function () {
+            ctxWind.classList.remove("loading-spinner");
+          },
+        },
+      },
+    });
+  }
 
   graphChartNoise = new Chart(ctxNoise, {
     type: "line",
@@ -598,13 +795,27 @@ function drawGraph(data) {
         x: {
           type: "time",
           time: {
-            unit: graphfrequency,
+            unit: graphFrequency,
           },
         },
       },
       plugins: {
         legend: {
           display: false,
+        },
+        tooltip: {
+          titleFont: {
+            size: 18,
+          },
+          bodyFont: {
+            size: 20,
+          },
+          callbacks: {
+            label: function (context) {
+              let label = " " + context.parsed.y + " " + items.high.unit;
+              return label;
+            },
+          },
         },
       },
       parsing: {
@@ -618,7 +829,7 @@ function drawGraph(data) {
     },
   });
 
-  if (gas_sensor) {
+  if (gasSensor) {
     graphChartGas = new Chart(ctxGas, {
       type: "line",
       data: {
@@ -687,13 +898,27 @@ function drawGraph(data) {
           x: {
             type: "time",
             time: {
-              unit: graphfrequency,
+              unit: graphFrequency,
             },
           },
         },
         plugins: {
           legend: {
             display: false,
+          },
+          tooltip: {
+            titleFont: {
+              size: 18,
+            },
+            bodyFont: {
+              size: 20,
+            },
+            callbacks: {
+              label: function (context) {
+                let label = " " + context.parsed.y + " " + items.nh3.unit;
+                return label;
+              },
+            },
           },
         },
         parsing: {
@@ -708,7 +933,7 @@ function drawGraph(data) {
     });
   }
 
-  if (particulate_sensor) {
+  if (particulateSensor) {
     graphChartPm = new Chart(ctxPm, {
       type: "line",
       data: {
@@ -768,13 +993,27 @@ function drawGraph(data) {
           x: {
             type: "time",
             time: {
-              unit: graphfrequency,
+              unit: graphFrequency,
             },
           },
         },
         plugins: {
           legend: {
             display: false,
+          },
+          tooltip: {
+            titleFont: {
+              size: 18,
+            },
+            bodyFont: {
+              size: 20,
+            },
+            callbacks: {
+              label: function (context) {
+                let label = " " + context.parsed.y + " " + items.pm1.unit;
+                return label;
+              },
+            },
           },
         },
         parsing: {
@@ -788,56 +1027,25 @@ function drawGraph(data) {
       },
     });
   }
-}
+};
 
-// Logo
-const logoBtn = document.getElementById("logoReloadPage");
-logoBtn.addEventListener("click", function () {
-  location.reload();
-});
+timeRangeSelector.addEventListener("change", getGraph);
 
-// Theme color
-function changeColorTheme() {
-  body.className = this.id;
-  localStorage.setItem("theme-color", this.id);
-  hasThemeLight = !hasThemeLight;
-}
-themeLightBtn.addEventListener("click", changeColorTheme);
-themeDarkBtn.addEventListener("click", changeColorTheme);
-
-// Main menu (mobile)
-menuMainBtn.addEventListener("click", function () {
-  this.classList.toggle("btn-active");
-  this.setAttribute("aria-expanded", this.classList.contains("btn-active"));
-  menuMainContainer.classList.toggle("menu-settings-open");
-
-  document.addEventListener("click", function clickOutsideMenu(event) {
-    let clickMenuContainer = menuMainContainer.contains(event.target);
-    let clickMenuBtn = menuMainBtn.contains(event.target);
-    if (
-      !clickMenuContainer &&
-      !clickMenuBtn &&
-      menuMainContainer.classList.contains("menu-settings-open")
-    ) {
-      menuMainBtn.classList.toggle("btn-active");
-      menuMainBtn.setAttribute(
-        "aria-expanded",
-        menuMainBtn.classList.contains("btn-active")
-      );
-      menuMainContainer.classList.toggle("menu-settings-open");
-      document.removeEventListener("click", clickOutsideMenu);
-    }
-  });
-});
-
-// Redraw graphs on window resize
 window.addEventListener("resize", function () {
   destroyAllCharts();
   drawGraph(transformedData);
 });
 
-// Call a function repetitively with ~1 second interval
-setInterval(function () {
-  getData();
-  getGraph();
-}, 900);
+async function init() {
+  try {
+    await Promise.all([getReadings(), getGraph()]);
+  } catch (error) {
+    console.error(
+      "Error initializing getReadings() and getGraph async function:",
+      error
+    );
+  } finally {
+    setTimeout(init, loopInterval);
+  }
+}
+init();
