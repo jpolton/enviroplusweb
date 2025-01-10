@@ -267,8 +267,10 @@ const updateHeaderReadings = (dataReadings) => {
   if (openweather) updateWindDir(dataReadings.windDir);
 };
 
-document.getElementById("tempUnits").innerText = unitTemp;
-document.getElementById("windUnits").innerText = unitWind;
+if (openweather) {
+  document.getElementById("tempUnits").innerText = unitTemp;
+  document.getElementById("windUnits").innerText = unitWind;
+}
 
 const getGraph = async () => {
   const frequency = timeRangeSelector.value;
