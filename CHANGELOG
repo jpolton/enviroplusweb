@@ -1,5 +1,5 @@
 v3.0.2 - 11/01/2025
-Fix JS error when openweather is not set
+Fix JS error when Openweather is not enabled
 Add missing import for LCD screen (ST7735)
 
 v3.0.0 - 04/01/2025

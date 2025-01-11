@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 3.0.0
+Version: 3.0.2
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -21,6 +21,7 @@ from bme280 import BME280
 from smbus2 import SMBus
 try:
     from ltr559 import LTR559
+
     ltr559 = LTR559()
 except ImportError:
     import ltr559
@@ -36,7 +37,7 @@ from config import Config
 
 print("")
 print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
-print(" Initializing Enviro plus web v3.0.0 ")
+print(" Initializing Enviro plus web v3.0.2 ")
 print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
 print("")
 
@@ -87,7 +88,12 @@ if Config.FAN_GPIO_ENABLED:
 if Config.LCD_SCREEN_ENABLED:
     logging.debug("Setting up LCD Screen")
     disp = st7735.ST7735(
-        port=0, cs=1, dc="GPIO9", backlight="GPIO12", rotation=270, spi_speed_hz=10000000
+        port=0,
+        cs=1,
+        dc="GPIO9",
+        backlight="GPIO12",
+        rotation=270,
+        spi_speed_hz=10000000,
     )
 
     disp.begin()

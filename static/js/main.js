@@ -2,7 +2,7 @@
  * Enviro Plus Web
  * @description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
  * @author idotj
- * @version 3.0.0
+ * @version 3.0.2
  * @url https://gitlab.com/idotj/enviroplusweb
  * @license GNU AGPLv3
  */
@@ -248,7 +248,6 @@ const getReadings = async () => {
   }
 };
 
-
 function updateWindDir(degrees) {
   windArrow.style.visibility = degrees !== null ? "visible" : "hidden";
   if (degrees !== null) {
@@ -261,7 +260,7 @@ const updateHeaderReadings = (dataReadings) => {
     const element = document.getElementById(key);
     const value = dataReadings[key];
     if (element) {
-      element.innerHTML = value !== null ? value : '-';
+      element.innerHTML = value !== null ? value : "-";
     }
   });
   if (openweather) updateWindDir(dataReadings.windDir);
