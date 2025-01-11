@@ -13,6 +13,7 @@ from flask import Flask, render_template, request, redirect, abort
 import RPi.GPIO as GPIO
 import st7735
 from fonts.ttf import RobotoMedium as UserFont
+from PIL import Image, ImageDraw, ImageFont
 from pms5003 import PMS5003
 from enviroplus.noise import Noise
 from enviroplus import gas
