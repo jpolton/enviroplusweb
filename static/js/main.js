@@ -2,7 +2,7 @@
  * Enviro Plus Web
  * @description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
  * @author idotj
- * @version 3.0.2
+ * @version 3.0.3
  * @url https://gitlab.com/idotj/enviroplusweb
  * @license GNU AGPLv3
  */
@@ -272,7 +272,7 @@ if (openweather) {
 }
 
 const getGraph = async () => {
-  const frequency = timeRangeSelector.value;
+  frequency = timeRangeSelector.value;
   const t = Date.now() / 1000;
 
   if (

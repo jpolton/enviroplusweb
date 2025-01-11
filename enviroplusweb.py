@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 3.0.2
+Version: 3.0.3
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -21,7 +21,6 @@ from bme280 import BME280
 from smbus2 import SMBus
 try:
     from ltr559 import LTR559
-
     ltr559 = LTR559()
 except ImportError:
     import ltr559
@@ -37,7 +36,7 @@ from config import Config
 
 print("")
 print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
-print(" Initializing Enviro plus web v3.0.2 ")
+print(" Initializing Enviro plus web v3.0.3 ")
 print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
 print("")
 
@@ -366,25 +365,29 @@ def filename(t):
 # Get average values
 def sum_data(data):
     totals = {"time": data[0]["time"]}
-    keys = list(data[0].keys())
-    keys.remove("time")
+    keys = set().union(*(d.keys() for d in data))
+    keys.discard("time")
 
     for key in keys:
         totals[key] = 0
 
+    valid_counts = {key: 0 for key in keys}
+
     for d in data:
         for key in keys:
-            if d[key] is not None:
-                totals[key] += d[key]
+            value = d.get(key)
+            if value is not None:
+                totals[key] += value
+                valid_counts[key] += 1
 
     for key in keys:
-        valid_count = sum(1 for d in data if d[key] is not None)
-        if valid_count > 0:
-            totals[key] = round(totals[key] / valid_count, 1)
+        if valid_counts[key] > 0:
+            totals[key] = round(totals[key] / valid_counts[key], 1)
         else:
             totals[key] = None
 
     return totals
+
 
 
 # Convert time in minutes since midnight
@@ -585,6 +588,7 @@ if __name__ == "__main__":
             debug=Config.DEBUG_LOGGING_ENABLED,
             host=Config.HOST,
             port=Config.HOST_PORT,
+            use_reloader=False,
         )
     except Exception as e:
         logging.error("Failed to start the application", exc_info=True)
