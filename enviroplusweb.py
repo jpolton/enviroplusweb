@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 3.0.3
+Version: 3.2.0
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -36,7 +36,7 @@ from config import Config
 
 print("")
 print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
-print(" Initializing Enviro plus web v3.0.3 ")
+print(" Initializing Enviro plus web v3.2.0 ")
 print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
 print("")
 
@@ -460,7 +460,7 @@ def background():
 
         if t % samples == samples - 1 and len(data) == samples:
             totals = sum_data(data)
-            fname = filename(t - (samples - 1))
+            fname = filename(record_time(record))
             with open(fname, "a+") as f:
                 f.write(json.dumps(totals) + "\n")
             if not days or (last_file and last_file != fname):

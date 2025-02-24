@@ -2,7 +2,7 @@
  * Enviro Plus Web
  * @description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
  * @author idotj
- * @version 3.0.3
+ * @version 3.2.0
  * @url https://gitlab.com/idotj/enviroplusweb
  * @license GNU AGPLv3
  */
@@ -216,12 +216,12 @@ const loopInterval = 2000;
 const ctxTemp = document.getElementById("graphChartTemp");
 const ctxHumi = document.getElementById("graphChartHumi");
 const ctxPres = document.getElementById("graphChartPres");
-const windArrow = document.getElementById("windDirectionArrow");
-const ctxWind = document.getElementById("graphChartWind");
+const windArrow = openweather ? document.getElementById("windDirectionArrow") : null;
+const ctxWind = openweather ? document.getElementById("graphChartWind") : null;
 const ctxLux = document.getElementById("graphChartLux");
 const ctxNoise = document.getElementById("graphChartNoise");
-const ctxGas = document.getElementById("graphChartGas");
-const ctxPm = document.getElementById("graphChartPm");
+const ctxGas = gasSensor ? document.getElementById("graphChartGas") : null;
+const ctxPm = particulateSensor ? document.getElementById("graphChartPm") : null;
 let graphChartTemp;
 let graphChartHumi;
 let graphChartPres;
@@ -248,7 +248,7 @@ const getReadings = async () => {
   }
 };
 
-function updateWindDir(degrees) {
+const updateWindDir = (degrees) => {
   windArrow.style.visibility = degrees !== null ? "visible" : "hidden";
   if (degrees !== null) {
     windArrow.style.transform = `rotate(${degrees}deg)`;
@@ -342,7 +342,7 @@ const destroyAllCharts = () => {
   if (particulateSensor) graphChartPm.destroy();
 };
 
-function degreesToDirection(degrees) {
+const degreesToDirection = (degrees) => {
   const compassDirections = [
     "North",
     "North East",
@@ -1030,7 +1030,20 @@ const drawGraph = (data) => {
   }
 };
 
-timeRangeSelector.addEventListener("change", getGraph);
+const showLoadingSpinner = () => {
+  const graphBodies = document.querySelectorAll('.graph-body');
+  graphBodies.forEach(graphBody => {
+    const canvas = graphBody.querySelector('canvas');
+    if (canvas) {
+      canvas.classList.add('loading-spinner');
+    }
+  });
+}
+
+timeRangeSelector.addEventListener("change", () => {
+  showLoadingSpinner();
+  getGraph();
+});
 
 window.addEventListener("resize", function () {
   destroyAllCharts();
