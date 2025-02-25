@@ -460,7 +460,7 @@ def background():
 
         if t % samples == samples - 1 and len(data) == samples:
             totals = sum_data(data)
-            fname = filename(record_time(record))
+            fname = filename(t - (samples - 1))
             with open(fname, "a+") as f:
                 f.write(json.dumps(totals) + "\n")
             if not days or (last_file and last_file != fname):

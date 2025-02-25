@@ -1,7 +1,7 @@
 v3.2.0 - 24/02/2025
-Fix bug when readings are saved in a new folder/day that causes graph chart to overlap
 Fix webmanifest path for icons
 Add loader spinner if Time range change
+JS refactoring
 
 v3.0.3 - 11/01/2025
 Fix JS error when Openweather is not enabled
