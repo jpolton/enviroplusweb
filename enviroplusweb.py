@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 3.2.0
+Version: 4.0.1
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -31,49 +31,53 @@ import threading
 import json
 import requests
 from math import ceil, floor
-from time import sleep, time, asctime, localtime, strftime
+from time import sleep, time, asctime, localtime
+from datetime import datetime, timedelta
 from config import Config
 
 print("")
-print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
-print(" Initializing Enviro plus web v3.2.0 ")
-print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
+print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
+print(" Enviro plus web v4.0.1 ")
+print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
 print("")
+
+# Logging
+if Config.DEBUG_LOGGING_ENABLED:
+    logging.basicConfig(
+        level=logging.DEBUG,
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    )
+    logging.getLogger().setLevel(logging.DEBUG)
+    logging.getLogger("werkzeug").setLevel(logging.DEBUG)
+    logging.debug("Logging initialized")
+else:
+    logging.disable(logging.CRITICAL)
+
+logging.debug(f"Initializing app with the following config:\n{vars(Config)}")
 
 # Language
 logging.debug("Loading dictionary folder")
 language_list = glob.glob("i18n/*.json")
 languages = {}
-# App init
-logging.debug("Initializing app")
+# App config
 app = Flask(__name__)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
-app_data = "enviroplusweb-data"
+app_data_folder = "enviroplusweb-data"
 app_main_url = "/dashboard"
 app_error_template = "error.html"
+save_readings_interval = 15
+next_save_time = 0
+idle_time = 2
 run_flag = True
-# Init sensors
+# Sensors
 assert Config.GAS_SENSOR or not Config.PARTICULATE_SENSOR
 bus = SMBus(1)
 bme280 = BME280(i2c_dev=bus)
 pms5003 = PMS5003()
 noise = Noise()
 cpu_temps = []
-samples = 600
-samples_per_day = 24 * 3600 // samples
 
 
-# Load available languages
-def init_languages():
-    logging.debug(f"Loading {len(language_list)} dictionaries")
-    for lang in language_list:
-        lang_code = os.path.splitext(os.path.basename(lang))[0]
-
-        with open(lang, "r", encoding="utf8") as file:
-            languages[lang_code] = json.loads(file.read())
-
-
-# Setup the fan
 if Config.FAN_GPIO_ENABLED:
     logging.debug(f"Setting up GPIO fan on pin {Config.FAN_GPIO_PIN}")
     GPIO.setmode(GPIO.BCM)
@@ -83,16 +87,10 @@ if Config.FAN_GPIO_ENABLED:
     pwm.start(100)
 
 
-# Setup LCD display
 if Config.LCD_SCREEN_ENABLED:
     logging.debug("Setting up LCD Screen")
     disp = st7735.ST7735(
-        port=0,
-        cs=1,
-        dc="GPIO9",
-        backlight="GPIO12",
-        rotation=270,
-        spi_speed_hz=10000000,
+        port=0, cs=1, dc="09", backlight="12", rotation=270, spi_speed_hz=10000000
     )
 
     disp.begin()
@@ -120,32 +118,39 @@ if Config.LCD_SCREEN_ENABLED:
     if Config.PARTICULATE_SENSOR:
         units += ["μg/m3", "μg/m3", "μg/m3"]
 
-    def display_everything():
+    previous_readings = {}
+
+    def lcd_draw_readings():
+        global previous_readings
         draw.rectangle((0, 0, WIDTH, HEIGHT), (0, 0, 0))
         column_count = 2
-        variables = list(record.keys())
         row_count = ceil(len(units) / column_count)
-        last_values = days[-1][-1]
+        variables = list(current_readings.keys())
+        tolerance = 1.01
+        if not previous_readings:
+            previous_readings = current_readings
+
         for i in range(len(units)):
             variable = variables[i + 1]
-            data_value = record[variable]
-            last_value = last_values[variable]
+            data_value = current_readings[variable]
+            last_value = previous_readings[variable]
             unit = units[i]
             x = x_offset + (WIDTH // column_count) * (i // row_count)
             y = y_offset + (HEIGHT // row_count) * (i % row_count)
             message = "{}: {:s} {}".format(variable[:4], str(data_value), unit)
-            tol = 1.01
-            if data_value > last_value * tol:
+
+            if data_value > last_value * tolerance:
                 rgb = color_above_threshold
-            elif data_value < last_value / tol:
+            elif data_value < last_value / tolerance:
                 rgb = color_below_threshold
             else:
                 rgb = color_within_threshold
+
+            previous_readings[variable] = data_value
             draw.text((x, y), message, font=smallfont, fill=rgb)
         disp.display(img)
 
 
-# CPU temperature compensations to improve readings
 def get_cpu_temperature():
     with open("/sys/class/thermal/thermal_zone0/temp", "r") as f:
         temp = f.read()
@@ -157,7 +162,6 @@ if Config.TEMP_CPU_COMPENSATION:
     cpu_temps = [get_cpu_temperature()] * 5
 
 
-# Get Temperature values
 def get_temperature_readings():
     global cpu_temps
     raw_temp = bme280.get_temperature()
@@ -184,26 +188,22 @@ def get_temperature_readings():
     return {"temp": round(temperature, 1)}
 
 
-# Get Humidity values
 def get_humidity_readings():
     raw_humi = bme280.get_humidity()
     humidity = raw_humi * Config.HUMI_COMPENSATION_FACTOR
     return {"humi": round(humidity, 1)}
 
 
-# Get Pressure values
 def get_pressure_readings():
     pressure = bme280.get_pressure()
     return {"pres": round(pressure, 1)}
 
 
-# Get Light values
 def get_light_readings():
     lux = ltr559.get_lux()
     return {"lux": round(lux)}
 
 
-# Fetch weather API data
 def fetch_weather_data(url):
     try:
         response = requests.get(url, timeout=5)
@@ -211,7 +211,8 @@ def fetch_weather_data(url):
         if response.status_code == 200:
             return response.json()
         else:
-            logging.error(f"Error fetching weather API data: {response.status_code}")
+            logging.error(
+                f"Error fetching weather API data: {response.status_code}")
             return {"error": f"Received error code {response.status_code}"}
 
     except requests.exceptions.Timeout:
@@ -229,7 +230,6 @@ def fetch_weather_data(url):
         return {"error": f"An unexpected error occurred: {e}"}
 
 
-# Get OpenWeather data
 if Config.OPENWEATHER_ENABLED:
     openweather_url = f"{Config.OPENWEATHER_API_URL}?lat={Config.LOCATION_LATITUDE}&lon={Config.LOCATION_LONGITUDE}&appid={Config.OPENWEATHER_API_KEY}&units={Config.SYSTEM_UNITS}"
     openweather_data = []
@@ -254,7 +254,6 @@ def get_openweather_readings():
         return openweather_data
 
 
-# Get Wind values
 def get_wind_readings():
     data = get_openweather_readings()
     if "error" in data:
@@ -279,7 +278,6 @@ def get_wind_readings():
     }
 
 
-# Get Noise values
 def get_noise_readings():
     low, mid, high, amp = noise.get_noise_profile()
     low *= 128
@@ -294,7 +292,6 @@ def get_noise_readings():
     }
 
 
-# Get Gas values
 def get_gas_readings():
     gases = gas.read_all()
     oxi = round(gases.oxidising / 1000, 1)
@@ -307,7 +304,6 @@ def get_gas_readings():
     }
 
 
-# Get Particulate matter values
 def get_particles_readings():
     while True:
         try:
@@ -330,176 +326,179 @@ def get_particles_readings():
     }
 
 
-# Merge all readings
-def get_readings_data(time):
-    record = {"time": asctime(localtime(time))}
-    record.update(get_temperature_readings())
-    record.update(get_humidity_readings())
-    record.update(get_pressure_readings())
-    record.update(get_light_readings())
+def get_current_readings():
+    readings = {"time": asctime(localtime(time()))}
+    readings.update(get_temperature_readings())
+    readings.update(get_humidity_readings())
+    readings.update(get_pressure_readings())
+    readings.update(get_light_readings())
+    readings.update(get_noise_readings())
 
     if Config.OPENWEATHER_ENABLED:
-        record.update(get_wind_readings())
-
-    record.update(get_noise_readings())
+        readings.update(get_wind_readings())
 
     if Config.GAS_SENSOR:
-        record.update(get_gas_readings())
+        readings.update(get_gas_readings())
 
     if Config.PARTICULATE_SENSOR:
-        record.update(get_particles_readings())
+        readings.update(get_particles_readings())
 
-    return record
-
-
-record = get_readings_data(time())
-data = []
-days = []
+    return readings
 
 
-# Generate filename with timestamp
-def filename(t):
-    return strftime(app_data + "/%Y_%j" + ".json", localtime(t))
+current_readings = get_current_readings()
 
 
-# Get average values
-def sum_data(data):
-    totals = {"time": data[0]["time"]}
-    keys = set().union(*(d.keys() for d in data))
-    keys.discard("time")
+def update_readings():
+    global current_readings
+    current_readings = get_current_readings()
+    if Config.LCD_SCREEN_ENABLED:
+        lcd_draw_readings()
 
-    for key in keys:
-        totals[key] = 0
 
-    valid_counts = {key: 0 for key in keys}
+def save_readings_file():
+    current_date_str = datetime.now().strftime("%Y-%m-%d")
+    file_path = os.path.join(app_data_folder, f"{current_date_str}.json")
 
-    for d in data:
-        for key in keys:
-            value = d.get(key)
-            if value is not None:
-                totals[key] += value
-                valid_counts[key] += 1
+    try:
+        if os.path.exists(file_path):
+            with open(file_path, "r+", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                    if isinstance(data, list):
+                        data.append(current_readings)
+                    else:
+                        data = [current_readings]
+                except json.JSONDecodeError:
+                    logging.error(
+                        f"⚠️ Warning: Corrupt file detected, resetting {file_path}")
+                    data = [current_readings]
 
-    for key in keys:
-        if valid_counts[key] > 0:
-            totals[key] = round(totals[key] / valid_counts[key], 1)
+                f.seek(0)
+                json.dump(data, f, indent=4)
+                f.truncate()
         else:
-            totals[key] = None
+            with open(file_path, "w", encoding="utf-8") as f:
+                json.dump([current_readings], f, indent=4)
 
-    return totals
+        logging.debug(f"Readings saved at {datetime.now().strftime('%H:%M')}")
 
-
-
-# Convert time in minutes since midnight
-def record_time(r):
-    t = r["time"].split()[3].split(":")
-    return int(t[0]) * 60 + int(t[1])
+    except Exception as e:
+        logging.error(f"Error saving readings: {e}")
 
 
-# Save readings
-def add_record(day, record):
-    if record_time(record) > 0:
-        while (
-            len(day) == 0 or record_time(day[-1]) < record_time(record) - samples // 60
-        ):
-            if len(day):
-                filler = dict(day[-1])
-                t = record_time(filler) + samples // 60
-            else:
-                filler = dict(record)
-                t = 0
-            old_time = filler["time"]
-            colon_pos = old_time.find(":")
-            filler["time"] = (
-                old_time[: colon_pos - 2]
-                + ("%02d:%02d" % (t / 60, t % 60))
-                + old_time[colon_pos + 3 :]
-            )
-            day.append(filler)
-    day.append(record)
+def create_data_folder():
+    if not os.path.isdir(app_data_folder):
+        os.makedirs(app_data_folder)
 
 
-def compress_data(ndays, nsamples):
-    cdata = []
-    for day in days[-(ndays + 1) :]:
-        for i in range(0, len(day), nsamples):
-            cdata.append(sum_data(day[i : i + nsamples]))
-    length = ndays * samples_per_day // nsamples
-    return json.dumps(cdata[-length:])
+def load_downsample_readings(arg):
+    now = datetime.now()
+    if arg == "day" or arg == "":
+        past_time = now - timedelta(hours=24)
+        max_readings = None
+    elif arg == "week":
+        past_time = now - timedelta(days=7)
+        max_readings = 192
+    elif arg == "month":
+        past_time = now - timedelta(days=30)
+        max_readings = 192
+    elif arg == "year":
+        past_time = now - timedelta(days=365)
+        max_readings = 192
+    else:
+        return '[{}]'
+
+    readings = []
+    past_timestamp = past_time.timestamp()
+    days_to_check = (now - past_time).days + 1  # +1 to include today
+    files_to_check = [now - timedelta(days=i) for i in range(days_to_check)]
+
+    for file_date in files_to_check:
+        file_path = os.path.join(
+            app_data_folder, file_date.strftime("%Y-%m-%d.json"))
+
+        if os.path.exists(file_path):
+            with open(file_path, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                    day_readings = [
+                        entry for entry in data
+                        if datetime.strptime(entry["time"], "%a %b %d %H:%M:%S %Y").timestamp() >= past_timestamp
+                    ]
+
+                    readings.extend(day_readings)
+
+                except json.JSONDecodeError:
+                    logging.error(f"Error reading {file_path}, skipping.")
+
+    readings.sort(key=lambda x: datetime.strptime(
+        x["time"], "%a %b %d %H:%M:%S %Y"))
+
+    # Downsample if max_readings is set
+    if max_readings and len(readings) > max_readings:
+        step = len(readings) // max_readings
+        readings = readings[::step]  # Take evenly spaced readings
+
+    return json.dumps(readings, indent=4)
 
 
-# Load day readings
-def read_day(fname):
-    day = []
-    with open(fname, "r") as f:
-        for line in f.readlines():
-            record = json.loads(line)
-            add_record(day, record)
-    return day
+def set_next_save_readings():
+    global next_save_time
+    next_save_time = datetime.now().replace(second=0, microsecond=0)
+    if datetime.now().minute < save_readings_interval:
+        next_save_time = next_save_time.replace(
+            minute=save_readings_interval)
+    else:
+        next_save_time = next_save_time.replace(
+            minute=0) + timedelta(hours=1)
 
 
-# Load readings files folder
-def init_readings_data():
-    if not os.path.isdir(app_data):
-        os.makedirs(app_data)
-    files = sorted(os.listdir(app_data))
-    for f in files:
-        days.append(read_day(app_data + "/" + f))
+def check_next_save_readings():
+    global next_save_time
+    if datetime.now() >= next_save_time:
+        save_readings_file()
+        next_save_time += timedelta(minutes=save_readings_interval)
 
 
-# Background tasks
 def background():
-    logging.debug("Initialize background tasks")
-    global record, data, run_flag
-    sleep(2)
-    last_file = None
+    logging.debug("Initializing background tasks")
+    set_next_save_readings()
+    sleep(idle_time)
     while run_flag:
-        t = int(floor(time()))
-        record = get_readings_data(t)
-        data = data[-(samples - 1) :] + [record]
-
-        if t % samples == samples - 1 and len(data) == samples:
-            totals = sum_data(data)
-            fname = filename(t - (samples - 1))
-            with open(fname, "a+") as f:
-                f.write(json.dumps(totals) + "\n")
-            if not days or (last_file and last_file != fname):
-                days.append([])
-            last_file = fname
-            add_record(days[-1], totals)
-
-        if Config.LCD_SCREEN_ENABLED and days:
-            display_everything()
-
-        sleep(max(t + 1 - time(), 0.1))
+        update_readings()
+        check_next_save_readings()
+        sleep(idle_time)
 
 
 background_thread = threading.Thread(target=background)
 
 
-def init_app():
-    if Config.DEBUG_LOGGING_ENABLED:
-        logging.basicConfig(
-            level=logging.DEBUG,
-            format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        )
-        log = logging.getLogger("werkzeug")
-        log.setLevel(logging.DEBUG)
-    else:
-        logging.disable(logging.CRITICAL)
+def load_languages():
+    logging.debug(f"Loading {len(language_list)} dictionaries")
+    for lang in language_list:
+        lang_code = os.path.splitext(os.path.basename(lang))[0]
 
-    init_languages()
-    init_readings_data()
+        with open(lang, "r", encoding="utf8") as file:
+            languages[lang_code] = json.loads(file.read())
+
+
+def init_app():
+    create_data_folder()
+    load_languages()
+    background_thread.start()
+    logging.debug(
+        f"Background thread started with a loop interval of {idle_time} seconds")
 
 
 def kill_app():
-    logging.debug("Quitting the app")
     global run_flag
     run_flag = False
-    GPIO.cleanup()
+    if Config.FAN_GPIO_ENABLED:
+        GPIO.cleanup()
     if Config.LCD_SCREEN_ENABLED:
         disp.set_backlight(0)
-    print("Waiting for background to quit...")
+    logging.debug("Waiting for background tasks to quit...")
     background_thread.join()
 
 
@@ -529,6 +528,7 @@ def main_page(language):
         particulate_sensor=Config.PARTICULATE_SENSOR,
         fan_gpio=Config.FAN_GPIO_ENABLED,
         system_units=Config.SYSTEM_UNITS,
+        browser_updates=Config.BROWSER_UPDATES_WHILE_ACTIVE,
         openweather=Config.OPENWEATHER_ENABLED,
     )
 
@@ -536,26 +536,15 @@ def main_page(language):
 @app.route("/readings", strict_slashes=False)
 def readings():
     if Config.FAN_GPIO_ENABLED:
-        arg = request.args["fan"]
+        arg = request.args.get("fan", "")
         pwm.ChangeDutyCycle(int(arg))
-    return record
+    return current_readings
 
 
 @app.route("/graph", strict_slashes=False)
 def graph():
-    arg = request.args["time"]
-    if arg == "day":
-        last2 = []
-        for day in days[-2:]:
-            last2 += day
-        return json.dumps(last2[-samples_per_day:])
-    if arg == "week":
-        return compress_data(7, 30 * 60 // samples)
-    if arg == "month":
-        return compress_data(31, 120 * 60 // samples)
-    if arg == "year":
-        return compress_data(365, samples_per_day)
-    return json.dumps(data)
+    arg = request.args.get("time", "")
+    return load_downsample_readings(arg)
 
 
 @app.errorhandler(401)
@@ -580,9 +569,6 @@ def internal_server_error(e):
 
 if __name__ == "__main__":
     init_app()
-    logging.debug("App initialized successfully")
-    background_thread.start()
-    logging.debug("Background thread started")
     try:
         app.run(
             debug=Config.DEBUG_LOGGING_ENABLED,
@@ -591,6 +577,6 @@ if __name__ == "__main__":
             use_reloader=False,
         )
     except Exception as e:
-        logging.error("Failed to start the application", exc_info=True)
+        logging.error("Failed to start the app", exc_info=True)
     finally:
         kill_app()

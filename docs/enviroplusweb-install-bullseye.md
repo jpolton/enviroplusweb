@@ -185,6 +185,12 @@ Open the file `config.py`, there you will find the following options to configur
   PARTICULATE_SENSOR = True
   ```
 
+- If you prefer your browser continuously update the readings even if the window or tab is not active, then disable this option:
+
+  ```python
+  BROWSER_UPDATES_WHILE_ACTIVE = True
+  ```  
+
 - Set the latitude of your location (required to enable the Openweather feature):
 
   ```python

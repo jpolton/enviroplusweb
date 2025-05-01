@@ -52,11 +52,25 @@ GNU Affero General Public License v3.0
 
 - ### Graphs are empty, they don't draw any lines, but the live readings on the header are displayed
 
-  You need to wait to have some data recorded in your Raspberry Pi. If you just run the app for first time, give it some time to save readings (~25min).
+  You need to wait to have some data recorded in your Raspberry Pi. If you just run the app for first time, give it some time to save a few readings (~30min).
 
-- ### The Enviro screen doesn't show any data
+- ### I have updated from a version prior to 4.x.x and now I cannot see my previous readings on the graph
 
-  If you just run the app for first time, it's normal. You must wait (~25min) until a file with the most recent readings is generated.
+  Version 4 brings a major change in file reading and management. These changes mean that readings from old versions are not taken into account due to their different file name format and JSON structure.  
+
+  However, there is a fix, which requires two actions:
+  - Renaming the reading files
+  - Editing the files format/content
+
+  First step:  
+  Access to the folder where you have the readings (by default `/enviroplusweb-data`). Inside, you will see that the files have the following file name: YEAR-0xx (eg: 2025-034)  
+
+  You need to change the file name, including the month and day it belongs to. For example, if the file 2025-034 has the readings for 14th April 2025, then the file should be renamed as: 2025-04-14.json  
+
+  Second step:  
+  Edit your JSON file and add the character `[` at the beginning of the file. Do the same thing, including the character `]` at the end of the file. To finish, just add a comma `,` at the end of each line/reading in the list, which is after each `}` symbol (remember that the last one doesn't need a comma).  
+  
+  Once done, you can reboot your Raspberry Pi and the old readings will appear in your graphs.
 
 - ### I got an error related with 'adau7002' while running Enviroplusweb
 
@@ -80,7 +94,7 @@ GNU Affero General Public License v3.0
 
 - ### Enviro Plus Web is running but I can't connect to the web server through my browser
 
-  If running your app, you can see in the terminal the following message:
+  If running your app, you can see in the terminal or in the log file the following message:
 
   ```terminal
   * Serving Flask app 'enviroplusweb'
