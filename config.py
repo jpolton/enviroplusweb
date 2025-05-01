@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 3.0.3
+Version: 4.0.1
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -14,7 +14,7 @@ class Config:
     HOST = "0.0.0.0"
     HOST_PORT = 8080
     LANGUAGE_DEFAULT = "en"
-    LCD_SCREEN_ENABLED = False
+    LCD_SCREEN_ENABLED = True
     FAN_GPIO_ENABLED = False
     FAN_GPIO_PIN = 4
     SYSTEM_UNITS = "metric"
@@ -23,6 +23,7 @@ class Config:
     HUMI_COMPENSATION_FACTOR = 1.40
     GAS_SENSOR = True
     PARTICULATE_SENSOR = True
+    BROWSER_UPDATES_WHILE_ACTIVE = True
     LOCATION_LATITUDE = ""
     LOCATION_LONGITUDE = ""
     OPENWEATHER_ENABLED = False

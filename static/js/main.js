@@ -2,11 +2,23 @@
  * Enviro Plus Web
  * @description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
  * @author idotj
- * @version 3.2.0
+ * @version 4.0.1
  * @url https://gitlab.com/idotj/enviroplusweb
  * @license GNU AGPLv3
  */
 "use strict";
+
+// Active tab/window check
+let activeWindow = true;
+const browserUpdates =
+  document.body.dataset.browserUpdates.toLowerCase() === "true";
+if (browserUpdates && typeof document.hidden !== "undefined") {
+  document.addEventListener("visibilitychange", function () {
+    activeWindow = !document.hidden;
+  });
+  // Initial check
+  activeWindow = !document.hidden;
+}
 
 // Logo
 const logoBtn = document.getElementById("logoReloadPage");
@@ -216,12 +228,16 @@ const loopInterval = 2000;
 const ctxTemp = document.getElementById("graphChartTemp");
 const ctxHumi = document.getElementById("graphChartHumi");
 const ctxPres = document.getElementById("graphChartPres");
-const windArrow = openweather ? document.getElementById("windDirectionArrow") : null;
+const windArrow = openweather
+  ? document.getElementById("windDirectionArrow")
+  : null;
 const ctxWind = openweather ? document.getElementById("graphChartWind") : null;
 const ctxLux = document.getElementById("graphChartLux");
 const ctxNoise = document.getElementById("graphChartNoise");
 const ctxGas = gasSensor ? document.getElementById("graphChartGas") : null;
-const ctxPm = particulateSensor ? document.getElementById("graphChartPm") : null;
+const ctxPm = particulateSensor
+  ? document.getElementById("graphChartPm")
+  : null;
 let graphChartTemp;
 let graphChartHumi;
 let graphChartPres;
@@ -253,7 +269,7 @@ const updateWindDir = (degrees) => {
   if (degrees !== null) {
     windArrow.style.transform = `rotate(${degrees}deg)`;
   }
-}
+};
 
 const updateHeaderReadings = (dataReadings) => {
   Object.keys(dataReadings).forEach((key) => {
@@ -265,9 +281,8 @@ const updateHeaderReadings = (dataReadings) => {
   });
   if (openweather) updateWindDir(dataReadings.windDir);
 };
-
+document.getElementById("tempUnits").innerText = unitTemp;
 if (openweather) {
-  document.getElementById("tempUnits").innerText = unitTemp;
   document.getElementById("windUnits").innerText = unitWind;
 }
 
@@ -355,7 +370,7 @@ const degreesToDirection = (degrees) => {
   ];
   const index = Math.round(degrees / 45) % 8;
   return compassDirections[index];
-}
+};
 
 const drawGraph = (data) => {
   const graphFrequencyMap = {
@@ -1031,14 +1046,14 @@ const drawGraph = (data) => {
 };
 
 const showLoadingSpinner = () => {
-  const graphBodies = document.querySelectorAll('.graph-body');
-  graphBodies.forEach(graphBody => {
-    const canvas = graphBody.querySelector('canvas');
+  const graphBodies = document.querySelectorAll(".graph-body");
+  graphBodies.forEach((graphBody) => {
+    const canvas = graphBody.querySelector("canvas");
     if (canvas) {
-      canvas.classList.add('loading-spinner');
+      canvas.classList.add("loading-spinner");
     }
   });
-}
+};
 
 timeRangeSelector.addEventListener("change", () => {
   showLoadingSpinner();
@@ -1052,10 +1067,10 @@ window.addEventListener("resize", function () {
 
 async function init() {
   try {
-    await Promise.all([getReadings(), getGraph()]);
+    if (activeWindow) await Promise.all([getReadings(), getGraph()]);
   } catch (error) {
     console.error(
-      "Error initializing getReadings() and getGraph async function:",
+      'Error initializing "getReadings" and "getGraph" async function: ',
       error
     );
   } finally {
