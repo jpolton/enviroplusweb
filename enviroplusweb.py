@@ -36,9 +36,9 @@ from datetime import datetime, timedelta
 from config import Config
 
 print("")
-print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
+print("************************")
 print(" Enviro plus web v4.0.1 ")
-print("🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿")
+print("************************")
 print("")
 
 # Logging
