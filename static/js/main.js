@@ -216,10 +216,10 @@ if (openweather) {
 let firstRun = true;
 let transformedData;
 const frequencies = {
-  day: { major: 3 * 3600, minor: 3600, poll: 60 },
-  week: { major: 24 * 3600, minor: 6 * 3600, poll: 600 },
-  month: { major: 7 * 24 * 3600, minor: 24 * 3600, poll: 1440 },
-  year: { major: 31 * 24 * 3600, minor: 7 * 24 * 3600, poll: 17280 },
+  day: { reload: 60 },
+  week: { reload: 600 },
+  month: { reload: 1800 },
+  year: { reload: 43200 },
 };
 let frequency;
 let lastFrequency = "";
@@ -292,7 +292,7 @@ const getGraph = async () => {
 
   if (
     frequency !== lastFrequency ||
-    t - lastGraph >= frequencies[frequency].poll
+    t - lastGraph >= frequencies[frequency].reload
   ) {
     lastFrequency = frequency;
     lastGraph = t;
