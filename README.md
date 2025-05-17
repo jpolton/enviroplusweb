@@ -59,16 +59,16 @@ GNU Affero General Public License v3.0
   Version 4 brings a major change in file reading and management. These changes mean that readings from old versions are not taken into account due to their different file name format and JSON structure.  
 
   However, there is a fix, which requires two actions:
-  - Renaming the reading files
-  - Editing the files format/content
+  1. Renaming the reading files
+  2. Editing the files format/content
 
   First step:  
-  Access to the folder where you have the readings (by default `/enviroplusweb-data`). Inside, you will see that the files have the following file name: YEAR-0xx (eg: 2025-034)  
+  Access to the folder where you have the readings (by default `/enviroplusweb-data`). You will see that the files have the following file name: YEAR-0xx (eg: 2025-034)  
 
   You need to change the file name, including the month and day it belongs to. For example, if the file 2025-034 has the readings for 14th April 2025, then the file should be renamed as: 2025-04-14.json  
 
   Second step:  
-  Edit your JSON file and add the character `[` at the beginning of the file. Do the same thing, including the character `]` at the end of the file. To finish, just add a comma `,` at the end of each line/reading in the list, which is after each `}` symbol (remember that the last one doesn't need a comma).  
+  Edit each JSON file and add the character `[` at the beginning of the file. Do the same thing, including the character `]` at the end of the file. To finish, just add a comma `,` at the end of each line/reading in the list, which is after the character `}` (remember that the last reading doesn't need a comma).  
   
   Once done, you can reboot your Raspberry Pi and the old readings will appear in your graphs.
 
