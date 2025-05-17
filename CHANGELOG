@@ -1,3 +1,8 @@
+v4.0.2 - 17/05/2025
+- Improve LCD screen readings method
+- Update Chart.js (4.4.9)
+- Update documentation
+
 v4.0.1 - 01/05/2025
 - Fix bug when readings are saved in a new folder/day that causes graph chart to overlap
 - Rewrite core functions for save and load readings

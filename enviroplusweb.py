@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 4.0.1
+Version: 4.0.2
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -37,7 +37,7 @@ from config import Config
 
 print("")
 print("************************")
-print(" Enviro plus web v4.0.1 ")
+print(" Enviro plus web v4.0.2 ")
 print("************************")
 print("")
 
@@ -128,12 +128,17 @@ if Config.LCD_SCREEN_ENABLED:
         variables = list(current_readings.keys())
         tolerance = 1.01
         if not previous_readings:
-            previous_readings = current_readings
+            previous_readings = current_readings.copy()
 
         for i in range(len(units)):
             variable = variables[i + 1]
             data_value = current_readings[variable]
             last_value = previous_readings[variable]
+
+            if data_value is None or last_value is None:
+                logging.debug(f"Skipping '{variable}' because of None value")
+                continue
+
             unit = units[i]
             x = x_offset + (WIDTH // column_count) * (i // row_count)
             y = y_offset + (HEIGHT // row_count) * (i % row_count)
@@ -216,13 +221,13 @@ def fetch_weather_data(url):
             return {"error": f"Received error code {response.status_code}"}
 
     except requests.exceptions.Timeout:
-        logging.error("Error: The request to weather API timed out.")
-        return {"error": "The request timed out. Please try again later."}
+        logging.error("Error: The request to weather API timed out")
+        return {"error": "The request timed out. Please try again later"}
 
     except requests.exceptions.ConnectionError:
-        logging.error("Error: Unable to connect to weather API API.")
+        logging.error("Error: Unable to connect to the weather API")
         return {
-            "error": "Could not connect to the weather API. Check your network connection."
+            "error": "Unable to connect to the weather API. Check your network connection"
         }
 
     except requests.exceptions.RequestException as e:
@@ -430,7 +435,7 @@ def load_downsample_readings(arg):
                     readings.extend(day_readings)
 
                 except json.JSONDecodeError:
-                    logging.error(f"Error reading {file_path}, skipping.")
+                    logging.error(f"Error reading {file_path}, skipping")
 
     readings.sort(key=lambda x: datetime.strptime(
         x["time"], "%a %b %d %H:%M:%S %Y"))

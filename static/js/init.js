@@ -2,7 +2,7 @@
  * Enviro Plus Web
  * @description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
  * @author idotj
- * @version 4.0.1
+ * @version 4.0.2
  * @url https://gitlab.com/idotj/enviroplusweb
  * @license GNU AGPLv3
  */

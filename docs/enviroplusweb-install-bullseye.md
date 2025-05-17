@@ -68,20 +68,19 @@ And now the Enviro libraries can be installed:
 python3 -m pip install enviroplus
 ```
 
-The system is ready to clone the project in your Raspberry Pi.  
-To achieve this, type:
+The system is ready to clone the project in your Raspberry Pi. To achieve this, type:
 
 ```terminal
 git clone https://gitlab.com/idotj/enviroplusweb.git
 ```
 
-Almost there, go to the folder:
+When cloned, go to the folder:
 
 ```terminal
 cd enviroplusweb
 ```
 
-And edit the Python app to change two GPIO pins for the LCD setup. This change is needed due to a conflict with the new GPIO management in Bookworm in regards with Bullseye.
+And edit the Python app file to change two GPIO pins for the LCD setup. This change is needed due to a conflict with the new GPIO management in Bookworm in regards with Bullseye.
 
 ```terminal
 nano enviroplusweb.py
@@ -101,17 +100,11 @@ port=0, cs=1, dc="09", backlight="12", rotation=270, spi_speed_hz=10000000
 
 Exit and save changes.  
 
-Now you can run the app:
-
-```terminal
-python enviroplusweb.py
-```
-
-Open your browser and type the IP address of your Raspberry Pi followed by port :8080, example: `http://192.168.1.142:8080`
+You can now proceed to the next section.
 
 ## Setup
 
-Open the file `config.py`, there you will find the following options to configure the application:
+Open the file `config.py` in the folder `enviroplusweb`. You will find the following options set by default. Customize them to your needs:
 
 - Set your host ip address:
 
@@ -125,22 +118,22 @@ Open the file `config.py`, there you will find the following options to configur
   HOST_PORT = 8080
   ```
 
-- Select the default language using the standard ISO 639 language code (if none is supported or set by the user):
+- Select the default language using the standard [ISO 639 language code](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes) (current languages supported: English, French, German, Spanish, Dutch, Catalan):
 
   ```python
   LANGUAGE_DEFAULT = 'en'
   ```
 
-- Keeps the Enviro LCD screen on or off:
+- Enable/Disable the Enviro LCD screen:
 
   ```python
   LCD_SCREEN_ENABLED = True
   ```
 
-- Enable/disable a fan plugged into your Raspberry Pi:
+- Enable/Disable a fan plugged into the Raspberry Pi:
 
   ```python
-  FAN_GPIO_ENABLED = True
+  FAN_GPIO_ENABLED = False
   ```
 
 - Set the GPIO pin for the fan:
@@ -155,7 +148,7 @@ Open the file `config.py`, there you will find the following options to configur
   SYSTEM_UNITS = 'metric'
   ```
 
-- Compensates the temperature in relation to the cpu temperature (useful if you have the Enviro board directly connected to the RPi):
+- Enable/Disable temperature compensation based on the cpu temperature (useful if you have the Enviro board directly connected to the Raspberry Pi):
 
   ```python
   TEMP_CPU_COMPENSATION = True
@@ -170,7 +163,7 @@ Open the file `config.py`, there you will find the following options to configur
 - Modifies the multiplying factor on the values read by the humidity sensor:
 
   ```python
-  HUMI_COMPENSATION_FACTOR = 1.50
+  HUMI_COMPENSATION_FACTOR = 1.40
   ```
 
 - If you have an Enviro board with gas sensor, enable this option:
@@ -185,28 +178,28 @@ Open the file `config.py`, there you will find the following options to configur
   PARTICULATE_SENSOR = True
   ```
 
-- If you prefer your browser continuously update the readings even if the window or tab is not active, then disable this option:
+- If you prefer your browser continuously update the readings even if the window/tab is not active, then disable this option:
 
   ```python
   BROWSER_UPDATES_WHILE_ACTIVE = True
-  ```  
+  ```
 
 - Set the latitude of your location (required to enable the Openweather feature):
 
   ```python
-  LOCATION_LATITUDE = '50.850000'
+  LOCATION_LATITUDE = ''
   ```
 
 - Set the longitude of your location (required to enable the Openweather feature):
 
   ```python
-  LOCATION_LONGITUDE = '4.350000'
+  LOCATION_LONGITUDE = ''
   ```
 
 - Enables reading of external Openweather data such as wind direction and wind speed (you need an API key for this feature to work):
 
   ```python
-  OPENWEATHER_ENABLED = True
+  OPENWEATHER_ENABLED = False
   ```
 
 - Set your generated API key from Openweathermap.org:
@@ -227,11 +220,27 @@ Open the file `config.py`, there you will find the following options to configur
   OPENWEATHER_CALL_INTERVAL = 600
   ```
 
-- If you need to debug and see more detail during the execution of the application:
+- Enable/Disable debug mode to see more detail during the execution of the app:
 
   ```python
-  DEBUG_LOGGING_ENABLED = True
+  DEBUG_LOGGING_ENABLED = False
   ```
+
+### Run
+
+To run the app, be sure to be in the folder `enviroplusweb` and type:
+
+```terminal
+python enviroplusweb.py
+```
+
+Open your browser and type the IP address of your Raspberry Pi followed by port :8080, example: `http://192.168.1.142:8080`
+
+ℹ️ Remeber that if you reboot the Raspberry Pi, you will need to activate again the Python environment before you run the app:
+
+```terminal
+source ~/.virtualenvs/enviroplusweb/bin/activate
+```
 
 ### Extra setup
 
