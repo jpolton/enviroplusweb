@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 4.0.2
+Version: 4.0.3
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -12,6 +12,7 @@ License: GNU
 from flask import Flask, render_template, request, redirect, abort
 import RPi.GPIO as GPIO
 import st7735
+import struct
 from fonts.ttf import RobotoMedium as UserFont
 from PIL import Image, ImageDraw, ImageFont
 from pms5003 import PMS5003
@@ -37,7 +38,7 @@ from config import Config
 
 print("")
 print("************************")
-print(" Enviro plus web v4.0.2 ")
+print(" Enviro plus web v4.0.3 ")
 print("************************")
 print("")
 
@@ -314,8 +315,8 @@ def get_particles_readings():
         try:
             particles = pms5003.read()
             break
-        except RuntimeError as e:
-            logging.error("Particle read failed: %s", e.__class__.__name__)
+        except (RuntimeError, struct.error) as e:
+            logging.error("Particle read failed: %s - %s", type(e).__name__, str(e))
             if not run_flag:
                 raise e
             pms5003.reset()
