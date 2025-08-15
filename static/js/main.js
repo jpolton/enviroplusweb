@@ -2,7 +2,7 @@
  * Enviro Plus Web
  * @description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
  * @author idotj
- * @version 4.0.3
+ * @version 4.1.0
  * @url https://gitlab.com/idotj/enviroplusweb
  * @license GNU AGPLv3
  */
@@ -75,10 +75,17 @@ menuMainBtn.addEventListener("click", function () {
 const cssStyles = getComputedStyle(document.body);
 const timeRangeSelector = document.getElementById("graphSelector");
 const fanGPIO = document.body.dataset.fanGpio.toLowerCase() === "true";
-const systemUnits = document.body.dataset.systemUnits;
-const unitTemp = systemUnits === "metric" ? "°C" : "°F";
+const isSystemMetric = document.body.dataset.systemUnits === "metric";
+const unitTemp = isSystemMetric ? "°C" : "°F";
+const convertCtoF = (c) => (c * 9) / 5 + 32;
+const baseTempMin = 0;
+const baseTempMax = 60;
+const unitPres = isSystemMetric ? "hPa" : "inHg";
+const convertHPAtoINHG = (p) => p * 0.02953;
+const basePresMin = 850;
+const basePresMax = 1050;
 const openweather = document.body.dataset.openweather.toLowerCase() === "true";
-const unitWind = systemUnits === "metric" ? "km/h" : "mph";
+const unitWind = isSystemMetric ? "km/h" : "mph";
 const gasSensor = document.body.dataset.gasSensor.toLowerCase() === "true";
 const particulateSensor =
   document.body.dataset.particulateSensor.toLowerCase() === "true";
@@ -87,8 +94,8 @@ const itemsNgp = {
     id: "temp",
     unit: unitTemp,
     color: cssStyles.getPropertyValue("--color-temp"),
-    min: 0,
-    max: 50,
+    min: isSystemMetric ? baseTempMin : convertCtoF(baseTempMin),
+    max: isSystemMetric ? baseTempMax : convertCtoF(baseTempMax),
   },
   humi: {
     id: "humi",
@@ -99,10 +106,10 @@ const itemsNgp = {
   },
   pres: {
     id: "pres",
-    unit: "hPa",
+    unit: unitPres,
     color: cssStyles.getPropertyValue("--color-pres"),
-    min: 950,
-    max: 1050,
+    min: isSystemMetric ? basePresMin : convertHPAtoINHG(basePresMin),
+    max: isSystemMetric ? basePresMax : convertHPAtoINHG(basePresMax),
   },
   lux: {
     id: "lux",
@@ -282,6 +289,7 @@ const updateHeaderReadings = (dataReadings) => {
   if (openweather) updateWindDir(dataReadings.windDir);
 };
 document.getElementById("tempUnits").innerText = unitTemp;
+document.getElementById("presUnits").innerText = unitPres;
 if (openweather) {
   document.getElementById("windUnits").innerText = unitWind;
 }
