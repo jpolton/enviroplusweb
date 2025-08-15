@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 4.0.3
+Version: 4.1.0
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -38,7 +38,7 @@ from config import Config
 
 print("")
 print("************************")
-print(" Enviro plus web v4.0.3 ")
+print(" Enviro plus web v4.1.0 ")
 print("************************")
 print("")
 
@@ -111,7 +111,8 @@ if Config.LCD_SCREEN_ENABLED:
     x_offset = 2
     y_offset = 2
     unitTemp = "°C" if Config.SYSTEM_UNITS == "metric" else "°F"
-    units = [unitTemp, "%", "hPa", "Lux", "u", "u", "u", "u"]
+    unitPres = "hPa" if Config.SYSTEM_UNITS == "metric" else "inHg"
+    units = [unitTemp, "%", unitPres, "Lux", "u", "u", "u", "u"]
 
     if Config.GAS_SENSOR:
         units += ["kΩ", "kΩ", "kΩ"]
@@ -201,8 +202,11 @@ def get_humidity_readings():
 
 
 def get_pressure_readings():
-    pressure = bme280.get_pressure()
-    return {"pres": round(pressure, 1)}
+    raw_pressure = bme280.get_pressure()
+    is_system_metric = Config.SYSTEM_UNITS == "metric"
+    unit_factor = 1 if is_system_metric else 0.02953
+    pressure = raw_pressure * unit_factor + Config.PRES_COMPENSATION_FACTOR
+    return {"pres": round(pressure, 1 if is_system_metric else 2)}
 
 
 def get_light_readings():
@@ -316,7 +320,8 @@ def get_particles_readings():
             particles = pms5003.read()
             break
         except (RuntimeError, struct.error) as e:
-            logging.error("Particle read failed: %s - %s", type(e).__name__, str(e))
+            logging.error("Particle read failed: %s - %s",
+                          type(e).__name__, str(e))
             if not run_flag:
                 raise e
             pms5003.reset()

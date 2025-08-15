@@ -166,6 +166,12 @@ Open the file `config.py` in the folder `enviroplusweb`. You will find the follo
   HUMI_COMPENSATION_FACTOR = 1.40
   ```
 
+- Modifies the sum factor on the values read by the barometric pressure sensor:
+
+  ```python
+  PRES_COMPENSATION_FACTOR = 0.00
+  ```
+
 - If you have an Enviro board with gas sensor, enable this option:
 
   ```python
