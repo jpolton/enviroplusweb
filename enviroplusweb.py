@@ -91,7 +91,7 @@ if Config.FAN_GPIO_ENABLED:
 if Config.LCD_SCREEN_ENABLED:
     logging.debug("Setting up LCD Screen")
     disp = st7735.ST7735(
-        port=0, cs=1, dc="09", backlight="12", rotation=270, spi_speed_hz=10000000
+      port=0, cs=1, dc="GPIO9", backlight="GPIO12", rotation=270, spi_speed_hz=10000000
     )
 
     disp.begin()
