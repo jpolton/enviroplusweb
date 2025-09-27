@@ -25,4 +25,4 @@ venv.bak/
 enviroplusweb.log
 
 # Config
-config.py
+# config.py
