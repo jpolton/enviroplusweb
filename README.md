@@ -40,7 +40,7 @@ In the file [CONTRIBUTING.md](./CONTRIBUTING.md) you have detailed information t
 ## 👥 Contributors
 
 Contributions made by users on the Enviro Plus Web by merge requests:  
-[William A Loring](https://gitlab.com/itinstructor1), [Alex](https://gitlab.com/alexlarioza), [Musa Ecer](https://gitlab.com/Tospaa), [Daniel Fr](https://gitlab.com/freezingDaniel), [i.j](https://gitlab.com/idotj)
+[William A Loring](https://gitlab.com/itinstructor1), [Hagoort](https://gitlab.com/Hagoort), [Alex](https://gitlab.com/alexlarioza), [Musa Ecer](https://gitlab.com/Tospaa), [Daniel Fr](https://gitlab.com/freezingDaniel), [i.j](https://gitlab.com/idotj)
 
 ## ⚖️ License
 
