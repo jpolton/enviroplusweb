@@ -34,7 +34,13 @@ Choose the tutorial that matches your Raspberry Pi OS:
 
 ## 🚀 Improve me
 
-Feel free to add your features and improvements.
+Feel free to add your features and improvements.  
+In the file [CONTRIBUTING.md](./CONTRIBUTING.md) you have detailed information that explains how to collaborate with this project.
+
+## 👥 Contributors
+
+Contributions made by users on the Enviro Plus Web by merge requests:  
+[William A Loring](https://gitlab.com/itinstructor1), [Alex](https://gitlab.com/alexlarioza), [Musa Ecer](https://gitlab.com/Tospaa), [Daniel Fr](https://gitlab.com/freezingDaniel), [i.j](https://gitlab.com/idotj)
 
 ## ⚖️ License
 
