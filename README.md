@@ -13,8 +13,8 @@ Runs thanks to [Flask](https://flask.palletsprojects.com) and [Chart.js](https:/
 ## 📋 Table of contents
 
 - [📖 User guide](#-user-guide)
-  - [Raspberry Pi OS Bookworm](#raspberry-pi-os-bookworm)
-  - [Raspberry Pi OS Bullseye (legacy)](#raspberry-pi-os-bullseye-legacy)
+  - [Raspberry Pi OS Bookworm and Trixie](#raspberry-pi-os-bookworm-and-trixie)
+  - [Raspberry Pi OS Bullseye](#raspberry-pi-os-bullseye)
 - [🚀 Improve me](#-improve-me)
 - [⚖️ License](#️-license)
 - [💬 FAQ](#-faq)
@@ -24,11 +24,11 @@ Runs thanks to [Flask](https://flask.palletsprojects.com) and [Chart.js](https:/
 
 Choose the tutorial that matches your Raspberry Pi OS:
 
-### Raspberry Pi OS Bookworm
+### Raspberry Pi OS Bookworm and Trixie
 
-[Installation and setup for Bookworm](./docs/enviroplusweb-install-bookworm.md)
+[Installation and setup for Bookworm and Trixie](./docs/enviroplusweb-install.md)
 
-### Raspberry Pi OS Bullseye (legacy)
+### Raspberry Pi OS Bullseye
 
 [Installation and setup for Bullseye](./docs/enviroplusweb-install-bullseye.md)
 
@@ -96,7 +96,7 @@ GNU Affero General Public License v3.0
   HOST_PORT = 8080
   ```
 
-  Just change the `HOST_PORT` for another number (for example `4567`) and run again the app. Now you can access to your EnviroPlusWeb typing the ip address followed by `:4567`
+  Just change the `HOST_PORT` for another number (for example `4567`) and run again the app. Now you can access to your Enviro Plus Web typing the ip address followed by `:4567`
 
 - ### Enviro Plus Web is running but I can't connect to the web server through my browser
 
@@ -109,11 +109,6 @@ GNU Affero General Public License v3.0
   ```
 
   This problem may be due to `port=80` not being available to be used by the application and you have to use another port.
-
-- ### I want to run my EnviroPlusWeb under HTTPS
-
-  By default you use HTTP to connect to your Raspberry Pi through your browser, but some browsers will redirect automatically to HTTPS. If you prefer to have your project running under HTTPS here you have a tutorial explaning how to setup Flask with HTTPS:  
-  <https://blog.miguelgrinberg.com/post/running-your-flask-application-over-https>
 
 - ### Sometimes my Raspberry Pi disconnects from the wifi and I can't connect again
 

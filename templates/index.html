@@ -39,10 +39,10 @@
     <meta name="theme-color" content="#b0b0b0" />
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/main.css') }}"
+      href="{{ url_for('static', filename='css/main.min.css') }}"
       media="all"
     />
-    <script src="{{ url_for('static', filename='js/init.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.min.js') }}"></script>
   </head>
 
   <body
@@ -52,10 +52,11 @@
     data-system-units="{{ system_units }}"
     data-browser-updates="{{ browser_updates }}"
     data-openweather="{{ openweather }}"
+    class="loading-spinner"
   >
     <!-- Header -->
     <header class="header">
-      <!-- Logo / Title -->
+      <!-- Logo/Title -->
       <button
         id="logoReloadPage"
         class="header-logo"
@@ -196,9 +197,9 @@
           </select>
         </div>
 
-        <!-- Color Theme -->
+        <!-- Color theme -->
         <div class="header-theme">
-          <button type="button" id="btnColorTheme">
+          <button type="button" id="colorThemeBtn">
             <span id="iconColorThemeDark" class="theme-btn-content">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -230,8 +231,32 @@
           </button>
         </div>
 
+        <!-- Rearrange cards -->
+        <div class="header-rearrangeCards">
+          <button
+            type="button"
+            id="rearrangeCardsBtn"
+            class=""
+            title="{{ i18n.rearrangeCardsBtn.title }}"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              class="icon-svg-btn"
+              aria-hidden="true"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M7.646.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 1.707V5.5a.5.5 0 0 1-1 0V1.707L6.354 2.854a.5.5 0 1 1-.708-.708zM8 10a.5.5 0 0 1 .5.5v3.793l1.146-1.147a.5.5 0 0 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-2-2a.5.5 0 0 1 .708-.708L7.5 14.293V10.5A.5.5 0 0 1 8 10M.146 8.354a.5.5 0 0 1 0-.708l2-2a.5.5 0 1 1 .708.708L1.707 7.5H5.5a.5.5 0 0 1 0 1H1.707l1.147 1.146a.5.5 0 0 1-.708.708zM10 8a.5.5 0 0 1 .5-.5h3.793l-1.147-1.146a.5.5 0 0 1 .708-.708l2 2a.5.5 0 0 1 0 .708l-2 2a.5.5 0 0 1-.708-.708L14.293 8.5H10.5A.5.5 0 0 1 10 8"
+              />
+            </svg>
+            <span>{{ i18n.rearrangeCardsBtn.title }}</span>
+          </button>
+        </div>
+
         {% if reboot_button %}
-        <!-- Reboot Button -->
+        <!-- Reboot button -->
         <div class="header-reboot">
           <button
             type="button"
@@ -256,7 +281,7 @@
           </button>
         </div>
         {% endif %} {% if shutdown_button %}
-        <!-- Shutdown Button -->
+        <!-- Shutdown button -->
         <div class="header-shutdown">
           <button
             type="button"
@@ -322,88 +347,132 @@
 
     <!-- Main content -->
     <main class="main">
-      <div class="graphs-container">
+      <div id="cardsContainer" class="cards-container">
         <!-- Temperature -->
-        <div class="graph-container graph-temp">
-          <div class="graph-header">
+        <div class="card-wrapper card-temp">
+          <div class="card-header">
             <h2 class="color-temp">
               ▣ {{ i18n.temperature }}:
-              <span class="graph-header-readings">
+              <span class="card-header-readings">
                 <span>
                   <span id="temp">-</span> <span id="tempUnits"></span>
                 </span>
               </span>
             </h2>
+            <div class="rearrange-card-select">
+              <label for="rearrangeTileTemp"
+                >{{ i18n.positionBtn.title }}</label
+              >
+              <select
+                id="rearrangeTileTemp"
+                aria-label="{{ i18n.positionBtn.title }} {{ i18n.temperature }}"
+              ></select>
+            </div>
           </div>
-          <div class="graph-body">
+          <div class="card-body">
             <canvas id="graphChartTemp" class="loading-spinner"></canvas>
           </div>
         </div>
 
         <!-- Humidity -->
-        <div class="graph-container graph-humi">
-          <div class="graph-header">
+        <div class="card-wrapper card-humi">
+          <div class="card-header">
             <h2 class="color-humi">
               ▣ {{ i18n.humidity }}:
-              <span class="graph-header-readings">
+              <span class="card-header-readings">
                 <span> <span id="humi">-</span>% </span>
               </span>
             </h2>
+            <div class="rearrange-card-select">
+              <label for="rearrangeTileHumi"
+                >{{ i18n.positionBtn.title }}</label
+              >
+              <select
+                id="rearrangeTileHumi"
+                aria-label="{{ i18n.positionBtn.title }} {{ i18n.temperature }}"
+              ></select>
+            </div>
           </div>
-          <div class="graph-body">
+          <div class="card-body">
             <canvas id="graphChartHumi" class="loading-spinner"></canvas>
           </div>
         </div>
 
         <!-- Pressure -->
-        <div class="graph-container graph-pres">
-          <div class="graph-header">
+        <div class="card-wrapper card-pres">
+          <div class="card-header">
             <h2 class="color-pres">
               ▣ {{ i18n.pressure }}:
-              <span class="graph-header-readings">
+              <span class="card-header-readings">
                 <span>
                   <span id="pres">-</span> <span id="presUnits"></span>
                 </span>
               </span>
             </h2>
+            <div class="rearrange-card-select">
+              <label for="rearrangeTilePres"
+                >{{ i18n.positionBtn.title }}</label
+              >
+              <select
+                id="rearrangeTilePres"
+                aria-label="{{ i18n.positionBtn.title }} {{ i18n.pressure }}"
+              ></select>
+            </div>
           </div>
-          <div class="graph-body">
+          <div class="card-body">
             <canvas id="graphChartPres" class="loading-spinner"></canvas>
           </div>
         </div>
 
         <!-- Light -->
-        <div class="graph-container graph-lux">
-          <div class="graph-header">
+        <div class="card-wrapper card-lux">
+          <div class="card-header">
             <h2 class="color-lux">
               ▣ {{ i18n.light }}:
-              <span class="graph-header-readings">
+              <span class="card-header-readings">
                 <span> <span id="lux">-</span>&nbsp;lux </span>
               </span>
             </h2>
+            <div class="rearrange-card-select">
+              <label for="rearrangeTileLux">{{ i18n.positionBtn.title }}</label>
+              <select
+                id="rearrangeTileLux"
+                aria-label="{{ i18n.positionBtn.title }} {{ i18n.light }}"
+              ></select>
+            </div>
           </div>
-          <div class="graph-body">
+          <div class="card-body">
             <canvas id="graphChartLux" class="loading-spinner"></canvas>
           </div>
         </div>
 
         {% if openweather %}
         <!-- Wind direction -->
-        <div class="graph-container graph-wind-direction">
-          <div class="graph-header">
+        <div class="card-wrapper card-wind-direction">
+          <div class="card-header">
             <h2 class="color-wind">
               {{ i18n.wind.direction }}:
-              <span class="graph-header-readings">
+              <span class="card-header-readings">
                 <span> <span id="windDir">-</span>&nbsp;° </span>
               </span>
             </h2>
-            <div class="graph-header-extra">from OpenWeather</div>
+            <div class="rearrange-card-select">
+              <label for="rearrangeTileWindDir"
+                >{{ i18n.positionBtn.title }}</label
+              >
+              <select
+                id="rearrangeTileWindDir"
+                aria-label="{{ i18n.positionBtn.title }} {{ i18n.wind.direction }}"
+              ></select>
+            </div>
+            <div class="card-header-sourceInfo">from OpenWeather</div>
           </div>
-          <div class="graph-body">
+          <div class="card-body">
             <div id="windDirectionArrow" class="wind-direction-arrow">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 65 95"
+                class="wind-direction-arrow-svg"
                 aria-hidden="true"
               >
                 <path
@@ -438,30 +507,39 @@
         </div>
 
         <!-- Wind speed -->
-        <div class="graph-container graph-wind-speed">
-          <div class="graph-header">
+        <div class="card-wrapper card-wind-speed">
+          <div class="card-header">
             <h2 class="color-wind">
               ▣ {{ i18n.wind.speed }}:
-              <span class="graph-header-readings">
+              <span class="card-header-readings">
                 <span>
                   <span id="windSp">-</span> <span id="windUnits"></span>
                 </span>
               </span>
             </h2>
-            <div class="graph-header-extra">from OpenWeather</div>
+            <div class="rearrange-card-select">
+              <label for="rearrangeTileWindSp"
+                >{{ i18n.positionBtn.title }}</label
+              >
+              <select
+                id="rearrangeTileWindSp"
+                aria-label="{{ i18n.positionBtn.title }} {{ i18n.wind.speed }}"
+              ></select>
+            </div>
+            <div class="card-header-sourceInfo">from OpenWeather</div>
           </div>
-          <div class="graph-body">
+          <div class="card-body">
             <canvas id="graphChartWind" class="loading-spinner"></canvas>
           </div>
         </div>
         {% endif %}
 
         <!-- Noise -->
-        <div class="graph-container graph-noise">
-          <div class="graph-header">
+        <div class="card-wrapper card-noise">
+          <div class="card-header">
             <h2>
               {{ i18n.noise }}:
-              <span class="graph-header-readings">
+              <span class="card-header-readings">
                 <span>
                   <span class="color-noise-high">▣ High</span>
                   <span id="high">-</span>&nbsp;u
@@ -480,20 +558,29 @@
                 </span>
               </span>
             </h2>
+            <div class="rearrange-card-select">
+              <label for="rearrangeTileNoise"
+                >{{ i18n.positionBtn.title }}</label
+              >
+              <select
+                id="rearrangeTileNoise"
+                aria-label="{{ i18n.positionBtn.title }} {{ i18n.noise }}"
+              ></select>
+            </div>
           </div>
 
-          <div class="graph-body">
+          <div class="card-body">
             <canvas id="graphChartNoise" class="loading-spinner"></canvas>
           </div>
         </div>
 
         {% if gas_sensor %}
         <!-- Gas -->
-        <div class="graph-container graph-gas">
-          <div class="graph-header">
+        <div class="card-wrapper card-gas">
+          <div class="card-header">
             <h2>
               {{ i18n.gas }}:
-              <span class="graph-header-readings">
+              <span class="card-header-readings">
                 <span>
                   <span class="color-nh3">▣ NH<sub>3</sub></span>
                   <span id="nh3">-</span>&nbsp;kΩ
@@ -508,19 +595,26 @@
                 </span>
               </span>
             </h2>
+            <div class="rearrange-card-select">
+              <label for="rearrangeTileGas">{{ i18n.positionBtn.title }}</label>
+              <select
+                id="rearrangeTileGas"
+                aria-label="{{ i18n.positionBtn.title }} {{ i18n.gas }}"
+              ></select>
+            </div>
           </div>
 
-          <div class="graph-body">
+          <div class="card-body">
             <canvas id="graphChartGas" class="loading-spinner"></canvas>
           </div>
         </div>
         {% endif %} {% if particulate_sensor %}
         <!-- Particulate matter -->
-        <div class="graph-container graph-pm">
-          <div class="graph-header">
+        <div class="card-wrapper card-pm">
+          <div class="card-header">
             <h2>
               {{ i18n.particulateMatter }}:
-              <span class="graph-header-readings">
+              <span class="card-header-readings">
                 <span>
                   <span class="color-pm-1">▣ PM<sub>1</sub></span>
                   <span id="pm1">-</span>μg/m<sup>3</sup>
@@ -535,9 +629,16 @@
                 </span>
               </span>
             </h2>
+            <div class="rearrange-card-select">
+              <label for="rearrangeTilePm">{{ i18n.positionBtn.title }}</label>
+              <select
+                id="rearrangeTilePm"
+                aria-label="{{ i18n.positionBtn.title }} {{ i18n.particulateMatter }}"
+              ></select>
+            </div>
           </div>
 
-          <div class="graph-body">
+          <div class="card-body">
             <canvas id="graphChartPm" class="loading-spinner"></canvas>
           </div>
         </div>
@@ -549,9 +650,19 @@
     <dialog id="mainDialog" class="dialog-container" data-type="">
       <div class="dialog-header">
         <h1>{{ i18n.dialog.title }}</h1>
-        <button id="closeDialogBtn" class="close-btn" aria-label="{{ i18n.dialog.closeBtn.title }}">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
-            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
+        <button
+          id="closeDialogBtn"
+          class="close-btn"
+          aria-label="{{ i18n.dialog.closeBtn.title }}"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="currentColor"
+            viewBox="0 0 16 16"
+          >
+            <path
+              d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"
+            ></path>
           </svg>
         </button>
       </div>
@@ -611,6 +722,6 @@
       src="{{ url_for('static', filename='js/chartjs-adapter-date-fns.bundle.min.js') }}"
       defer
     ></script>
-    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/main.min.js') }}" defer></script>
   </body>
 </html>

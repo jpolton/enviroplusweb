@@ -23,6 +23,12 @@
       "titleLight": "Light theme",
       "titleDark": "Dark theme"
     },
+    "rearrangeCardsBtn": {
+      "title": "Rearrange cards"
+    },
+    "positionBtn": {
+      "title": "Position"
+    },
     "rebootBtn": {
       "title": "Reboot"
     },

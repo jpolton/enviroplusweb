@@ -23,6 +23,12 @@
       "titleLight": "Tema clar",
       "titleDark": "Tema fosc"
     },
+    "rearrangeCardsBtn": {
+      "title": "Reorganitzar blocs"
+    },
+    "positionBtn": {
+      "title": "Posició"
+    },
     "rebootBtn": {
       "title": "Reiniciar"
     },
