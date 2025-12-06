@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 4.2.0
+Version: 5.0.0
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -40,7 +40,7 @@ from config import Config
 
 print("")
 print("************************")
-print(" Enviro plus web v4.2.0 ")
+print(" Enviro Plus Web v5.0.0 ")
 print("************************")
 print("")
 
@@ -65,6 +65,8 @@ languages = {}
 # App config
 app = Flask(__name__)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
+app_cert_file = os.path.expanduser("~/certs/enviroplusweb-cert.pem")
+app_key_file = os.path.expanduser("~/certs/enviroplusweb-key.pem")
 app_data_folder = "enviroplusweb-data"
 app_main_url = "/dashboard"
 app_error_template = "error.html"
@@ -617,6 +619,7 @@ if __name__ == "__main__":
             host=Config.HOST,
             port=Config.HOST_PORT,
             use_reloader=False,
+            ssl_context=(app_cert_file, app_key_file),
         )
     except Exception as e:
         logging.error("Failed to start the app", exc_info=True)

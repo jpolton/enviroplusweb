@@ -23,6 +23,12 @@
       "titleLight": "Licht thema",
       "titleDark": "Donker thema"
     },
+    "rearrangeCardsBtn": {
+      "title": "Kaarten herschikken"
+    },
+    "positionBtn": {
+      "title": "Positie"
+    },
     "rebootBtn": {
       "title": "Herstart"
     },

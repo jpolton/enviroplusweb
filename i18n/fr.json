@@ -23,6 +23,12 @@
       "titleLight": "Thème clair",
       "titleDark": "Thème sombre"
     },
+    "rearrangeCardsBtn": {
+      "title": "Réorganiser blocs"
+    },
+    "positionBtn": {
+      "title": "Position"
+    },
     "rebootBtn": {
       "title": "Redémarrer"
     },

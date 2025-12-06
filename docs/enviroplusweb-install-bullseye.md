@@ -68,6 +68,17 @@ And now the Enviro libraries can be installed:
 python3 -m pip install enviroplus
 ```
 
+Next step will be to create a certificate to use HTTPS:
+
+```terminal
+mkdir ~/certs
+cd ~/certs
+
+openssl req -x509 -newkey rsa:4096 -keyout enviroplusweb-key.pem -out enviroplusweb-cert.pem -days 3650 -nodes
+```
+
+It will start to generate a RSA private key. And after that, it will prompt some questions such as: Country code, State, Organization name, etc... You can hit Enter for most of the prompts but put the right value for Common Name (CN). Here you just need to type your Raspberry Pi IP address.
+
 The system is ready to clone the project in your Raspberry Pi. To achieve this, type:
 
 ```terminal
@@ -80,7 +91,7 @@ When cloned, go to the folder:
 cd enviroplusweb
 ```
 
-And edit the Python app file to change two GPIO pins for the LCD setup. This change is needed due to a conflict with the new GPIO management in Bookworm in regards with Bullseye.
+And edit the Python app file to change two GPIO pins for the LCD setup. This change is needed due to a conflict with the GPIO management in Bookworm in regards with Bullseye.
 
 ```terminal
 nano enviroplusweb.py
@@ -130,7 +141,7 @@ Open the file `config.py` in the folder `enviroplusweb`. You will find the follo
   LCD_SCREEN_ENABLED = True
   ```
 
-- Enable/Disable a fan plugged into the Raspberry Pi:
+- Enable/Disable a [fan plugged](https://github.com/nophead/NopSCADlib/tree/master/examples/EnviroPlus) into the Raspberry Pi:
 
   ```python
   FAN_GPIO_ENABLED = False
@@ -252,7 +263,9 @@ To run the app, be sure to be in the folder `enviroplusweb` and type:
 python enviroplusweb.py
 ```
 
-Open your browser and type the IP address of your Raspberry Pi followed by port :8080, example: `http://192.168.1.142:8080`
+Open your browser and type the IP address of your Raspberry Pi followed by port :8080, example: `https://192.168.1.142:8080`
+
+Your browser will warn you that the connection is not secure. Just click to accept and access, because it is due to the use of an own signed certificate to be able to browse in HTTPS.
 
 ℹ️ Remeber that if you reboot the Raspberry Pi, you will need to activate again the Python environment before you run the app:
 
@@ -265,11 +278,11 @@ source ~/.virtualenvs/enviroplusweb/bin/activate
 You may want to launch Enviro Plus Web on every reboot. To do so, go to the application folder and type this command to run it as a service:
 
 ```terminal
-sudo bash install-service.sh
+bash install-service.sh
 ```
 
 And when you no longer need it, uninstall it typing:
 
 ```terminal
-sudo bash uninstall-service.sh
+bash uninstall-service.sh
 ```

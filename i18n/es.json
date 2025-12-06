@@ -23,6 +23,12 @@
       "titleLight": "Tema claro",
       "titleDark": "Tema oscuro"
     },
+    "rearrangeCardsBtn": {
+      "title": "Reorganizar paneles"
+    },
+    "positionBtn": {
+      "title": "Posición"
+    },
     "rebootBtn": {
       "title": "Reiniciar"
     },

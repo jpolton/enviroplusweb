@@ -23,6 +23,12 @@
       "titleLight": "Tagmodus",
       "titleDark": "Nachtmodus"
     },
+    "rearrangeCardsBtn": {
+      "title": "Karten neu anordnen"
+    },
+    "positionBtn": {
+      "title": "Position"
+    },
     "rebootBtn": {
       "title": "Neustart"
     },

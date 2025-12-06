@@ -1,3 +1,15 @@
+v5.0.0 - 06/12/2025
+- Enable HTTPS by default
+- Improve service install
+- Allow to rearrange cards order
+- Fix responsive header/menu
+- Fix bug for wind direction arrow render in Safari browser
+- Fix wrong label for Gas readings (Oxi / Redux)
+- Refactor JS code
+- Minify CSS and JS
+- Update documentation
+- Update Chart.js (4.5.1)
+
 v4.2.0 - 04/10/2025
 - Fix LCD error with last Bullseye update
 - Hide decorative icons for accessibility (WCAG)
