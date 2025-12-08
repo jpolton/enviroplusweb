@@ -62,7 +62,7 @@ GNU Affero General Public License v3.0
 
 - ### I have updated from a version prior to 4.x.x and now I cannot see my previous readings on the graph
 
-  Version 4 brings a major change in file reading and management. These changes mean that readings from old versions are not taken into account due to their different file name format and JSON structure.  
+  New version brings a major change in file reading and management. These changes mean that readings from old versions (prior to 4.x.x) are not taken into account due to their different file name format and JSON structure.  
 
   However, there is a fix, which requires two actions:
   1. Renaming the reading files
@@ -100,7 +100,7 @@ GNU Affero General Public License v3.0
 
 - ### Enviro Plus Web is running but I can't connect to the web server through my browser
 
-  If running your app, you can see in the terminal or in the log file the following message:
+  If running your app, you can see in the terminal or in the .log file the following message:
 
   ```terminal
   * Serving Flask app 'enviroplusweb'
