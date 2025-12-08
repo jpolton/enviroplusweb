@@ -50,7 +50,7 @@ GNU Affero General Public License v3.0
 
 - ### Where are my data readings saved?
 
-  Your data will be stored in the same place where you have the application, in JSON format inside a folder called `/enviroplusweb-data`.
+  Your data will be stored in the same place where you have the application, in JSON format inside a folder named `/enviroplusweb-data`.
 
 - ### How can I get my Raspberry Pi IP?
 
