@@ -64,7 +64,6 @@ language_list = glob.glob("i18n/*.json")
 languages = {}
 # App config
 app = Flask(__name__)
-app.config["TEMPLATES_AUTO_RELOAD"] = True
 app_cert_file = os.path.expanduser("~/certs/enviroplusweb-cert.pem")
 app_key_file = os.path.expanduser("~/certs/enviroplusweb-key.pem")
 app_data_folder = "enviroplusweb-data"
