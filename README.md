@@ -13,7 +13,7 @@ Runs thanks to [Flask](https://flask.palletsprojects.com) and [Chart.js](https:/
 ## 📋 Table of contents
 
 - [📖 User guide](#-user-guide)
-  - [Raspberry Pi OS Bookworm and Trixie](#raspberry-pi-os-bookworm-and-trixie)
+  - [Raspberry Pi OS Bookworm](#raspberry-pi-os-bookworm)
   - [Raspberry Pi OS Bullseye](#raspberry-pi-os-bullseye)
 - [🚀 Improve me](#-improve-me)
 - [⚖️ License](#️-license)
@@ -24,9 +24,9 @@ Runs thanks to [Flask](https://flask.palletsprojects.com) and [Chart.js](https:/
 
 Choose the tutorial that matches your Raspberry Pi OS:
 
-### Raspberry Pi OS Bookworm and Trixie
+### Raspberry Pi OS Bookworm
 
-[Installation and setup for Bookworm and Trixie](./docs/enviroplusweb-install.md)
+[Installation and setup for Bookworm](./docs/enviroplusweb-install.md)
 
 ### Raspberry Pi OS Bullseye
 
