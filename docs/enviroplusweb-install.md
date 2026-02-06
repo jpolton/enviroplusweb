@@ -43,7 +43,7 @@ sudo nano /boot/firmware/config.txt
 and add the following lines at the end of the file:
 
 ```terminal
-dtoverlay=pi3-miniuart-bt
+dtoverlay=miniuart-bt
 dtoverlay=adau7002-simple
 ```
 
@@ -71,12 +71,14 @@ And now the Enviro libraries can be installed:
 python3 -m pip install enviroplus
 ```
 
-Next step will be to create a certificate to use HTTPS:
+The next step will be to create a certificate to be able to use HTTPS:
 
 ```terminal
 mkdir ~/certs
 cd ~/certs
+```
 
+```terminal
 openssl req -x509 -newkey rsa:4096 -keyout enviroplusweb-key.pem -out enviroplusweb-cert.pem -days 3650 -nodes
 ```
 

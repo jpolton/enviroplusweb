@@ -2,7 +2,7 @@
  * Enviro Plus Web
  * @description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
  * @author idotj
- * @version 5.0.0
+ * @version 5.1.0
  * @url https://gitlab.com/idotj/enviroplusweb
  * @license GNU AGPLv3
  */
@@ -66,27 +66,26 @@ const setLocalStorageItem = (key, value) => {
       desktop: [
         ["Temp", "Humi"],
         ["Pres", "Lux"],
-        ["WindDir", "WindSp"],
+        ...(window.enviroConfig.openweather ? [["WindDir", "WindSp"]] : []),
         ["Noise", "Noise"],
-        ["Gas", "Gas"],
-        ["Pm", "Pm"],
+        ...(window.enviroConfig.gasSensor ? [["Gas", "Gas"]] : []),
+        ...(window.enviroConfig.particulateSensor ? [["Pm", "Pm"]] : []),
       ],
       mobile: [
         "Temp",
         "Humi",
         "Pres",
         "Lux",
-        "WindDir",
-        "WindSp",
+        ...(window.enviroConfig.openweather ? ["WindDir", "WindSp"] : []),
         "Noise",
-        "Gas",
-        "Pm",
+        ...(window.enviroConfig.gasSensor ? ["Gas"] : []),
+        ...(window.enviroConfig.particulateSensor ? ["Pm"] : []),
       ],
     };
 
     setLocalStorageItem(
       "enviro-cards-layout",
-      JSON.stringify(defaultCardsLayout)
+      JSON.stringify(defaultCardsLayout),
     );
   }
 })();

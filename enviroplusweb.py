@@ -4,7 +4,7 @@
 Project: Enviro Plus Web
 Description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
 Author: i.j
-Version: 5.0.0
+Version: 5.1.0
 URL: https://gitlab.com/idotj/enviroplusweb
 License: GNU
 """
@@ -40,7 +40,7 @@ from config import Config
 
 print("")
 print("************************")
-print(" Enviro Plus Web v5.0.0 ")
+print(" Enviro Plus Web v5.1.0 ")
 print("************************")
 print("")
 
@@ -87,8 +87,17 @@ if Config.FAN_GPIO_ENABLED:
     GPIO.setmode(GPIO.BCM)
     GPIO.setwarnings(False)
     GPIO.setup(Config.FAN_GPIO_PIN, GPIO.OUT)
-    pwm = GPIO.PWM(Config.FAN_GPIO_PIN, 1000)
-    pwm.start(100)
+    fan_pwm = GPIO.PWM(Config.FAN_GPIO_PIN, 1000)
+    fan_pwm.start(100)
+
+    # Workaround for a bug in the GPIO/lgpio backend (RPi OS - Trixie)
+    _original_pwm_del = GPIO.PWM.__del__
+    def _safe_pwm_del(self):
+        try:
+            _original_pwm_del(self)
+        except TypeError:
+            pass
+    GPIO.PWM.__del__ = _safe_pwm_del
 
 
 if Config.LCD_SCREEN_ENABLED:
@@ -429,7 +438,7 @@ def load_downsample_readings(arg):
 
     readings = []
     past_timestamp = past_time.timestamp()
-    days_to_check = (now - past_time).days + 1  # +1 to include today
+    days_to_check = (now - past_time).days + 1
     files_to_check = [now - timedelta(days=i) for i in range(days_to_check)]
 
     for file_date in files_to_check:
@@ -455,10 +464,9 @@ def load_downsample_readings(arg):
 
     readings.sort(key=lambda x: datetime.strptime(x["time"], "%a %b %d %H:%M:%S %Y"))
 
-    # Downsample if max_readings is set
     if max_readings and len(readings) > max_readings:
         step = len(readings) // max_readings
-        readings = readings[::step]  # Take evenly spaced readings
+        readings = readings[::step]
 
     return json.dumps(readings, indent=4)
 
@@ -511,9 +519,10 @@ def init_app():
 
 
 def kill_app():
-    global run_flag
+    global run_flag, fan_pwm
     run_flag = False
     if Config.FAN_GPIO_ENABLED:
+        fan_pwm.stop()
         GPIO.cleanup()
     if Config.LCD_SCREEN_ENABLED:
         disp.set_backlight(0)
@@ -549,8 +558,8 @@ def main_page(language):
         system_units=Config.SYSTEM_UNITS,
         browser_updates=Config.BROWSER_UPDATES_WHILE_ACTIVE,
         openweather=Config.OPENWEATHER_ENABLED,
-        reboot_button=Config.REBOOT_BUTTON_ENABLED,  # This controls reboot button visibility
-        shutdown_button=Config.SHUTDOWN_BUTTON_ENABLED,  # This controls button visibility
+        reboot_button=Config.REBOOT_BUTTON_ENABLED,
+        shutdown_button=Config.SHUTDOWN_BUTTON_ENABLED,
     )
 
 
@@ -558,7 +567,7 @@ def main_page(language):
 def readings():
     if Config.FAN_GPIO_ENABLED:
         arg = request.args.get("fan", "")
-        pwm.ChangeDutyCycle(int(arg))
+        fan_pwm.ChangeDutyCycle(int(arg))
     return current_readings
 
 

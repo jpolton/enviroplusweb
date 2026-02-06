@@ -2,7 +2,7 @@
  * Enviro Plus Web
  * @description: Web interface for Enviro and Enviro+ sensor board plugged into a Raspberry Pi
  * @author idotj
- * @version 5.0.0
+ * @version 5.1.0
  * @url https://gitlab.com/idotj/enviroplusweb
  * @license GNU AGPLv3
  */
@@ -10,9 +10,7 @@
 
 // Active tab/window check
 let activeWindow = true;
-const browserUpdates =
-  document.body.dataset.browserUpdates.toLowerCase() === "true";
-if (browserUpdates && typeof document.hidden !== "undefined") {
+if (window.enviroConfig.browserUpdates && typeof document.hidden !== "undefined") {
   document.addEventListener("visibilitychange", () => {
     activeWindow = !document.hidden;
   });
@@ -178,7 +176,7 @@ menuMainBtn.addEventListener("click", (event) => {
 
   const clickOutsideMenu = (outsideEvent) => {
     const isClickMenuContainer = menuMainContainer.contains(
-      outsideEvent.target
+      outsideEvent.target,
     );
     const isClickMenuBtn = menuMainBtn.contains(outsideEvent.target);
     if (
@@ -199,8 +197,7 @@ menuMainBtn.addEventListener("click", (event) => {
 // Readings and graphs
 const cssStyles = getComputedStyle(document.body);
 const timeRangeSelector = document.getElementById("graphSelector");
-const fanGPIO = document.body.dataset.fanGpio.toLowerCase() === "true";
-const isSystemMetric = document.body.dataset.systemUnits === "metric";
+const isSystemMetric = window.enviroConfig.systemUnits === "metric";
 const unitTemp = isSystemMetric ? "°C" : "°F";
 const convertCtoF = (c) => (c * 9) / 5 + 32;
 const baseTempMin = 0;
@@ -209,11 +206,7 @@ const unitPres = isSystemMetric ? "hPa" : "inHg";
 const convertHPAtoINHG = (p) => p * 0.02953;
 const basePresMin = 850;
 const basePresMax = 1050;
-const openweather = document.body.dataset.openweather.toLowerCase() === "true";
 const unitWind = isSystemMetric ? "km/h" : "mph";
-const gasSensor = document.body.dataset.gasSensor.toLowerCase() === "true";
-const particulateSensor =
-  document.body.dataset.particulateSensor.toLowerCase() === "true";
 const itemsNgp = {
   temp: {
     id: "temp",
@@ -335,14 +328,14 @@ const itemsPm = {
   },
 };
 let items;
-if (particulateSensor) {
+if (window.enviroConfig.particulateSensor) {
   items = { ...itemsNgp, ...itemsGas, ...itemsPm };
-} else if (gasSensor) {
+} else if (window.enviroConfig.gasSensor) {
   items = { ...itemsNgp, ...itemsGas };
 } else {
   items = itemsNgp;
 }
-if (openweather) {
+if (window.enviroConfig.openweather) {
   items = { ...items, ...itemsWind };
 }
 let firstRun = true;
@@ -360,14 +353,14 @@ const loopInterval = 2000;
 const ctxTemp = document.getElementById("graphChartTemp");
 const ctxHumi = document.getElementById("graphChartHumi");
 const ctxPres = document.getElementById("graphChartPres");
-const windArrow = openweather
+const windArrow = window.enviroConfig.openweather
   ? document.getElementById("windDirectionArrow")
   : null;
-const ctxWind = openweather ? document.getElementById("graphChartWind") : null;
+const ctxWind = window.enviroConfig.openweather ? document.getElementById("graphChartWind") : null;
 const ctxLux = document.getElementById("graphChartLux");
 const ctxNoise = document.getElementById("graphChartNoise");
-const ctxGas = gasSensor ? document.getElementById("graphChartGas") : null;
-const ctxPm = particulateSensor
+const ctxGas = window.enviroConfig.gasSensor ? document.getElementById("graphChartGas") : null;
+const ctxPm = window.enviroConfig.particulateSensor
   ? document.getElementById("graphChartPm")
   : null;
 let graphChartTemp;
@@ -381,7 +374,7 @@ let graphChartPm;
 
 const getReadings = async () => {
   try {
-    const url = fanGPIO
+    const url = window.enviroConfig.fanGPIO
       ? `readings?fan=${document.getElementById("fan").value}`
       : "readings";
     const response = await fetch(url);
@@ -410,11 +403,11 @@ const updateHeaderReadings = (dataReadings) => {
       element.innerHTML = value !== null ? value : "-";
     }
   });
-  if (openweather) updateWindDir(dataReadings.windDir);
+  if (window.enviroConfig.openweather) updateWindDir(dataReadings.windDir);
 };
 document.getElementById("tempUnits").innerText = unitTemp;
 document.getElementById("presUnits").innerText = unitPres;
-if (openweather) {
+if (window.enviroConfig.openweather) {
   document.getElementById("windUnits").innerText = unitWind;
 }
 
@@ -448,18 +441,18 @@ const getGraph = async () => {
           amp: element.amp,
         };
 
-        if (openweather) {
+        if (window.enviroConfig.openweather) {
           result.windDir = element.windDir;
           result.windSp = element.windSp;
         }
 
-        if (gasSensor) {
+        if (window.enviroConfig.gasSensor) {
           result.nh3 = element.nh3;
           result.red = element.red;
           result.oxi = element.oxi;
         }
 
-        if (particulateSensor) {
+        if (window.enviroConfig.particulateSensor) {
           result.pm1 = element.pm1;
           result.pm25 = element.pm25;
           result.pm10 = element.pm10;
@@ -487,9 +480,9 @@ const destroyAllCharts = () => {
   graphChartPres?.destroy();
   graphChartLux?.destroy();
   graphChartNoise?.destroy();
-  if (openweather) graphChartWind?.destroy();
-  if (gasSensor) graphChartGas?.destroy();
-  if (particulateSensor) graphChartPm?.destroy();
+  if (window.enviroConfig.openweather) graphChartWind?.destroy();
+  if (window.enviroConfig.gasSensor) graphChartGas?.destroy();
+  if (window.enviroConfig.particulateSensor) graphChartPm?.destroy();
 };
 
 const degreesToDirection = (degrees) => {
@@ -582,7 +575,7 @@ const drawGraphs = (data) => {
       tooltipCallback: (context) => " " + context.parsed.y + items.temp.unit,
     },
     data,
-    graphFrequency
+    graphFrequency,
   );
 
   graphChartHumi = createChart(
@@ -600,7 +593,7 @@ const drawGraphs = (data) => {
       tooltipCallback: (context) => " " + context.parsed.y + items.humi.unit,
     },
     data,
-    graphFrequency
+    graphFrequency,
   );
 
   graphChartPres = createChart(
@@ -621,7 +614,7 @@ const drawGraphs = (data) => {
         " " + context.parsed.y + " " + items.pres.unit,
     },
     data,
-    graphFrequency
+    graphFrequency,
   );
 
   graphChartLux = createChart(
@@ -642,10 +635,10 @@ const drawGraphs = (data) => {
         " " + context.parsed.y + " " + items.lux.unit,
     },
     data,
-    graphFrequency
+    graphFrequency,
   );
 
-  if (openweather) {
+  if (window.enviroConfig.openweather) {
     graphChartWind = createChart(
       ctxWind,
       {
@@ -671,7 +664,7 @@ const drawGraphs = (data) => {
         },
       },
       data,
-      graphFrequency
+      graphFrequency,
     );
   }
 
@@ -712,10 +705,10 @@ const drawGraphs = (data) => {
         " " + context.parsed.y + " " + items.high.unit,
     },
     data,
-    graphFrequency
+    graphFrequency,
   );
 
-  if (gasSensor) {
+  if (window.enviroConfig.gasSensor) {
     graphChartGas = createChart(
       ctxGas,
       {
@@ -747,11 +740,11 @@ const drawGraphs = (data) => {
           " " + context.parsed.y + " " + items.nh3.unit,
       },
       data,
-      graphFrequency
+      graphFrequency,
     );
   }
 
-  if (particulateSensor) {
+  if (window.enviroConfig.particulateSensor) {
     graphChartPm = createChart(
       ctxPm,
       {
@@ -774,7 +767,7 @@ const drawGraphs = (data) => {
           " " + context.parsed.y + " " + items.pm1.unit,
       },
       data,
-      graphFrequency
+      graphFrequency,
     );
   }
 };
@@ -810,7 +803,7 @@ window.addEventListener(
       destroyAllCharts();
       drawGraphs(transformedData);
     }
-  }, 250)
+  }, 250),
 );
 
 (async function initReadingsGraph() {

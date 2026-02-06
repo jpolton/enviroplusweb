@@ -1,3 +1,8 @@
+v5.1.0 - 07/02/2026
+- Include workaround for a bug in the GPIO/lgpio backend (RPi OS - Trixie)
+- Fix card grid showing empty spaces for Enviro without gas sensor
+- Update documentation
+
 v5.0.0 - 06/12/2025
 - Enable HTTPS by default
 - Improve service install
