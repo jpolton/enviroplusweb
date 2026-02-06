@@ -13,7 +13,7 @@ Runs thanks to [Flask](https://flask.palletsprojects.com) and [Chart.js](https:/
 ## 📋 Table of contents
 
 - [📖 User guide](#-user-guide)
-  - [Raspberry Pi OS Bookworm](#raspberry-pi-os-bookworm)
+  - [Raspberry Pi OS](#raspberry-pi-os)
   - [Raspberry Pi OS Bullseye](#raspberry-pi-os-bullseye)
 - [🚀 Improve me](#-improve-me)
 - [⚖️ License](#️-license)
@@ -24,13 +24,13 @@ Runs thanks to [Flask](https://flask.palletsprojects.com) and [Chart.js](https:/
 
 Choose the tutorial that matches your Raspberry Pi OS:
 
-### Raspberry Pi OS Bookworm
+### Raspberry Pi OS
 
-[Installation and setup for Bookworm](./docs/enviroplusweb-install.md)
+[Installation and setup](./docs/enviroplusweb-install.md)
 
 ### Raspberry Pi OS Bullseye
 
-[Installation and setup for Bullseye](./docs/enviroplusweb-install-bullseye.md)
+[Installation and setup for Bullseye (legacy)](./docs/enviroplusweb-install-bullseye.md)
 
 ## 🚀 Improve me
 
@@ -118,19 +118,21 @@ GNU Affero General Public License v3.0
   iw wlan0 get power_save
   ```
 
-  If it is enabled, then edit the following file. Remember to replace in the path your HOSTNAME (if your default hostname is not 'pi'):
+  If it is enabled, then create the following file:
 
   ```terminal
-  sudo nano /home/pi/.bashrc
+  sudo mkdir -p /etc/NetworkManager/conf.d/
+  sudo nano /etc/NetworkManager/conf.d/99-disable-wifi-powersave.conf
   ```
 
-  And add the following line at the end:
+  And add these two lines:
 
   ```terminal
-  sudo iwconfig wlan0 power off
+  [connection]
+  wifi.powersave = 2
   ```
 
-  Reboot and check again typing the first command to see if the feature is enabled or not.
+  Save and reboot to check again typing the first command to see if the power saving is now disabled.
 
 ### Other answered questions
 

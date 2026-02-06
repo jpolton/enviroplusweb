@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="{{ i18n.languageCode }}" dir="{{ i18n.languageDir }}">
   <head>
     <meta charset="utf-8" />
@@ -42,18 +42,20 @@
       href="{{ url_for('static', filename='css/main.min.css') }}"
       media="all"
     />
+    <script>
+      window.enviroConfig = {
+          gasSensor: {{ gas_sensor | tojson }},
+          particulateSensor: {{ particulate_sensor | tojson }},
+          fanGPIO: {{ fan_gpio | tojson }},
+          systemUnits: {{ system_units | tojson }},
+          browserUpdates: {{ browser_updates | tojson }},
+          openweather: {{ openweather | tojson }}
+      };
+    </script>
     <script src="{{ url_for('static', filename='js/init.min.js') }}"></script>
   </head>
 
-  <body
-    data-gas-sensor="{{ gas_sensor }}"
-    data-particulate-sensor="{{ particulate_sensor }}"
-    data-fan-gpio="{{ fan_gpio }}"
-    data-system-units="{{ system_units }}"
-    data-browser-updates="{{ browser_updates }}"
-    data-openweather="{{ openweather }}"
-    class="loading-spinner"
-  >
+  <body class="loading-spinner">
     <!-- Header -->
     <header class="header">
       <!-- Logo/Title -->
@@ -722,6 +724,11 @@
       src="{{ url_for('static', filename='js/chartjs-adapter-date-fns.bundle.min.js') }}"
       defer
     ></script>
-    <script src="{{ url_for('static', filename='js/main.min.js') }}" defer></script>
+    <script
+      src="{{ url_for('static', filename='js/main.min.js') }}"
+      defer
+    ></script>
+
+    <footer class="footer">Enviro Plus Web v5.1.0</footer>
   </body>
 </html>
